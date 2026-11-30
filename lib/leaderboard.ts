@@ -10,7 +10,7 @@ import { wallet } from "./wallet";
  * outside the cloud save (its key has no "royalace:" prefix) so a restore
  * on another device never sends the same rounds twice.
  */
-export type BoardRow = { pos: number; name: string; score: number; you: boolean; founder?: boolean; cups?: number };
+export type BoardRow = { id?: string; pos: number; name: string; score: number; you: boolean; founder?: boolean; cups?: number };
 export type Champion = { place: number; name: string; score: number; you: boolean };
 export type BoardMe = { rank: number; score: number; rounds: number; status: "ok" | "review" | "hidden"; trophies?: Trophy[]; prize?: { week: string; amount: number; place: number } | null };
 export type ReviewRow = { uid: string; name: string; score: number; rounds: number; why: string };

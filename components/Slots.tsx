@@ -1,4 +1,6 @@
 "use client";
+import { useDuel } from "../lib/duel";
+import { friends } from "../lib/friends";
 import { useLang } from "../lib/i18n";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -219,7 +221,14 @@ export default function Slots({
   onFocusChange?: (v: boolean) => void;
 }) {
   const [skinId, setSkinId] = useState<SkinId>("miami");
-  const skinIds = useOpenSkins();
+  const openIds = useOpenSkins();
+  const dl = useDuel();
+  // A duel locks its machine (and its bet, in the engine).
+  const skinIds = dl.active ? openIds.filter((id) => id === dl.active!.machine) : openIds;
+  const [duelMsg, setDuelMsg] = useState("");
+  useEffect(() => {
+    if (dl.active && dl.active.machine !== skinId && (openIds as string[]).includes(dl.active.machine)) setSkinId(dl.active.machine as SkinId);
+  }, [dl.active, skinId, openIds]);
   const [picker, setPicker] = useState(false);
   const [gambleScreen, setGambleScreen] = useState(false);
   const [buyOpen, setBuyOpen] = useState(false);
@@ -698,6 +707,38 @@ useEffect(() => {
           {!phoneScreen && skinId === "pharaoh" && <div className="room-pharaoh" aria-hidden="true" />}
           {!phoneScreen && skinId === "winter" && <div className="room-winter" aria-hidden="true" />}
           {!phoneScreen && !eco && skinId === "miami" && <KingpinRoom party={s.fs !== null} />}
+          {dl.active && (
+            <div className="pointer-events-auto absolute z-40 max-lg:inset-x-3 max-lg:top-[0.6rem] sm:max-lg:inset-x-8 lg:left-6 lg:top-5">
+              <div className="duel-hud max-lg:h-[2.9rem] max-lg:justify-between max-lg:!rounded-2xl">
+                <span className="duel-hud__k">⚔ Duel</span>
+                <span className="max-w-[7rem] truncate" translate="no">vs {dl.active.opp}</span>
+                <span className="tabular-nums text-white/60">
+                  {dl.done}/{dl.active.spins}
+                </span>
+                <span className="tabular-nums text-[#f5d778]">◈ {Math.floor(dl.total).toLocaleString("en-US")}</span>
+                <button
+                  type="button"
+                  disabled={s.busy || !!s.gamble}
+                  onClick={() => {
+                    const left = dl.active!.spins - dl.done;
+                    if (left > 0 && !window.confirm(document.documentElement.lang === "fr" ? `Encore ${left} tour(s). Envoyer ton score maintenant ?` : `${left} spin(s) left. Send your score now?`)) return;
+                    friends.submit().then(
+                      (d) => setDuelMsg(d ? (d.state === "done" ? (d.winner === "me" ? "Duel won! 🏆" : d.winner === "them" ? "Duel lost." : "Tie.") : "Score sent ✓ Waiting for your friend.") : ""),
+                      () => setDuelMsg("Couldn't send, try again."),
+                    );
+                  }}
+                  className={`rk-admin__btn !px-3 !py-1 !text-[11px] ${dl.done >= dl.active.spins ? "animate-deal-ready" : "!opacity-70"}`}
+                >
+                  {dl.done >= dl.active.spins ? "Send" : "End"}
+                </button>
+              </div>
+            </div>
+          )}
+          {duelMsg && !dl.active && (
+            <button type="button" onClick={() => setDuelMsg("")} className="duel-hud absolute z-40 max-lg:inset-x-3 max-lg:top-[0.6rem] max-lg:h-[2.9rem] max-lg:justify-center max-lg:!rounded-2xl lg:left-6 lg:top-5">
+              {duelMsg}
+            </button>
+          )}
           {/* The room melts into the control deck instead of being cut */}
           <div
             aria-hidden="true"

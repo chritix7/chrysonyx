@@ -67,7 +67,7 @@ export async function GET(req: Request) {
     const [names, founders, cups] = ids.length
       ? ((await pipeline([["HMGET", K.names, ...ids], ["SMISMEMBER", "founders", ...ids], ["HMGET", "tcount", ...ids]])) as [(string | null)[], number[], (string | null)[]])
       : [[], [], []];
-    const rows = list.map(([u, score], i) => ({ pos: i + 1, name: names[i] || "Player", score: Math.round(score), you: u === uid, founder: founders[i] === 1, cups: Number(cups[i]) || 0 }));
+    const rows = list.map(([u, score], i) => ({ id: u, pos: i + 1, name: names[i] || "Player", score: Math.round(score), you: u === uid, founder: founders[i] === 1, cups: Number(cups[i]) || 0 }));
     let me = null;
     let review: { uid: string; name: string; score: number; rounds: number; why: string }[] | undefined;
     if (uid) {

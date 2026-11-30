@@ -1,5 +1,6 @@
 "use client";
 
+import { duel, duelRandom, useDuel } from "./duel";
 import { slotBonuses } from "./slotBonuses";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -222,6 +223,13 @@ function bonusContinue() {
   resolve();
 }
   const balance = useBalance();
+  // A duel plays at its own bet: show it as soon as the duel starts.
+  const duelBet = useDuel().active?.bet ?? 0;
+  useEffect(() => {
+    const di = duelBet ? BET_LEVELS.indexOf(duelBet) : -1;
+    if (di >= 0 && di !== ref.current.betIdx && !ref.current.busy) set({ betIdx: di });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [duelBet, hydrated]);
 
   const set = (patch: Partial<S>) => {
     ref.current = { ...ref.current, ...patch };
@@ -263,9 +271,9 @@ function bonusContinue() {
   async function runStickySpin() {
     const b = BET_LEVELS[ref.current.betIdx];
     const m = machineRef.current;
-    if (!fsState.current) fsState.current = freshFs(m);
+    if (!fsState.current) fsState.current = freshFs(m, duelRandom);
     const before = fsState.current.sticky;
-    const st = freeSpin(Math.random, b, FS_MULT, fsState.current, m);
+    const st = freeSpin(duelRandom, b, FS_MULT, fsState.current, m);
     fsState.current = st.state;
     const held = before.map((col) => col.every(Boolean));
     const { stopAt, anticipate, landMs } = reelTimings(st.raw, ref.current.turbo, held);
@@ -304,7 +312,7 @@ function bonusContinue() {
         scatters += sc;
         sfx.scatterLand(scatters);
       }
-      collectionStore.addCrowns(b, sc);
+      if (!duel.active()) collectionStore.addCrowns(b, sc);
     }
     await sleep(220 * speed());
     // The new wilds count on this very spin: their wins show while they lock
@@ -357,9 +365,10 @@ function bonusContinue() {
     const b = BET_LEVELS[ref.current.betIdx];
     if (!free) {
       wallet.add(-b);
-      set({ pools: growPools(foldLive(ref.current.pools)) });
+      // In a duel the jackpots pay their seed values (the same for both players).
+      if (!duel.active()) set({ pools: growPools(foldLive(ref.current.pools)) });
     }
-    const steps = playSequence(Math.random, b, mult, machineRef.current);
+    const steps = playSequence(duelRandom, b, mult, machineRef.current);
     let spinTotal = 0;
 
     for (let i = 0; i < steps.length; i++) {
@@ -412,7 +421,7 @@ function bonusContinue() {
           sfx.scatterLand(scatters);
         }
         // Royal Bells has no crown collection (its star only pays).
-        if (!machineRef.current.link) collectionStore.addCrowns(b, sc);
+        if (!machineRef.current.link && !duel.active()) collectionStore.addCrowns(b, sc);
       }
       await sleep(250 * speed());
       // Chrysonyx Gold: the multiplier of each wild shows once the reels stop.
@@ -471,7 +480,7 @@ function bonusContinue() {
       book: null,
       message: machineRef.current.fs === "expand" ? "One symbol expands on every free spin" : machineRef.current.mults ? "Every wild stays as a ×2 until the last spin" : "Sticky wilds: every wild stays until the last spin",
     });
-    fsState.current = freshFs(machineRef.current);
+    fsState.current = freshFs(machineRef.current, duelRandom);
     if (fsState.current.book) {
       // The Pharaoh picks the symbol for the whole bonus.
       await sleep(1100 * speed());
@@ -583,7 +592,8 @@ return fsWin;
     }
     // The bells are counted: values, jackpots (the progressive pools) and the Grand.
     const board = steps.length ? steps[steps.length - 1].board : start;
-    let pools = foldLive(ref.current.pools);
+    const inDuel = !!duel.active();
+    let pools = inDuel ? freshPools() : foldLive(ref.current.pools);
     const pay = bellPay(board, pools);
     const amount = Math.round(pay.total * b);
     const wins: { tier: JackpotTier; amount: number }[] = [];
@@ -595,7 +605,7 @@ return fsWin;
       set({ message: `${pay.grands}/3 Grand bells · they pay their value` });
       await sleep(1100 * sp);
     }
-    set({ pools, bells: { ...ref.current.bells!, total: amount, mult: pay.mult }, message: pay.grandWon ? "GRAND JACKPOT!" : pay.full ? `Full screen · ×${pay.mult} · ◈ ${fmt(amount)}` : `Bell bonus · ◈ ${fmt(amount)}` });
+    set({ ...(inDuel ? {} : { pools }), bells: { ...ref.current.bells!, total: amount, mult: pay.mult }, message: pay.grandWon ? "GRAND JACKPOT!" : pay.full ? `Full screen · ×${pay.mult} · ◈ ${fmt(amount)}` : `Bell bonus · ◈ ${fmt(amount)}` });
     sfx.bigWin();
     await sleep(1600 * sp);
     wallet.add(amount);
@@ -609,7 +619,7 @@ return fsWin;
     music.duck(2500);
     set({ banner: "VAULT BONUS!" });
     await sleep(1700 * speed());
-    set({ banner: null, vault: { prizes: drawVault(Math.random), picks: [], done: false, bet: b, pools: ref.current.pools } });
+    set({ banner: null, vault: { prizes: drawVault(duelRandom), picks: [], done: false, bet: b, pools: duel.active() ? freshPools() : ref.current.pools } });
     await new Promise<void>((resolve) => {
       vaultDone.current = resolve;
     });
@@ -624,7 +634,7 @@ return fsWin;
       }
     });
     wallet.add(res.total);
-    set({ vault: null, pools });
+    set(duel.active() ? { vault: null } : { vault: null, pools });
     return { total: res.total, wins };
   }
   function vaultPick(i: number) {
@@ -650,7 +660,7 @@ return fsWin;
     let vaultHit = false;
     let jackpots: { tier: JackpotTier; amount: number }[] = [];
 
-    if (debugVault() || Math.random() < VAULT_TRIGGER) {
+    if (debugVault() || duelRandom() < VAULT_TRIGGER) {
   vaultHit = true;
   const v = await runVault(b);
   total += v.total;
@@ -665,7 +675,7 @@ const forceBells = debugFlag("bells") || forceBoost;
 if (machineRef.current.link && (base.bells >= BELL_TRIGGER || forceBells)) {
   triggered = true;
   bonusRounds += 1;
-  let start = base.bellVals ?? startBoard(base.raw, Math.random);
+  let start = base.bellVals ?? startBoard(base.raw, duelRandom);
   if (forceBells) {
     const extra = boughtBoard(Math.random, 5);
     start = start.map((x, i) => x ?? extra[i]);
@@ -679,7 +689,7 @@ if (machineRef.current.link && (base.bells >= BELL_TRIGGER || forceBells)) {
   jackpots = [...jackpots, ...r.wins];
 }
 
-if (collectionStore.isReady(b)) {
+if (!duel.active() && collectionStore.isReady(b)) {
   const choice = await new Promise<"spins" | "chips">((resolve) => {
     collectionChoice.current = resolve;
     set({ collectionRewardOpen: true });
@@ -722,6 +732,7 @@ if (collectionStore.isReady(b)) {
     });
 
     sessionStore.recordSlots(b, total - b);
+    duel.onSpin(idRef.current, b, total);
 
     track("spin");
     if (total > 0) track("slotWin");
@@ -783,6 +794,16 @@ if (collectionStore.isReady(b)) {
 ) {
   return;
 }
+    // A duel: its machine and bet only, and no more than its spins.
+    const dl = duel.active();
+    if (dl) {
+      if (dl.machine !== idRef.current) return;
+      const left = duel.left();
+      if (left <= 0) return set({ message: "Duel finished: send your result." });
+      const di = BET_LEVELS.indexOf(dl.bet);
+      if (di >= 0 && di !== ref.current.betIdx) set({ betIdx: di });
+      count = Math.min(count, left);
+    }
     stopRef.current = false;
     set({ busy: true, autoLeft: count > 1 ? count : 0, celebrate: 0, banner: null, gamble: null, confirmBuy: false });
     wallet.setLocked(true);
@@ -833,13 +854,14 @@ try {
     set({ gamble: { ...g, phase: "flip", guess } });
     sfx.card();
     await sleep(900 * speed());
-    const draw = drawGambleCard(Math.random, guess);
+    const draw = drawGambleCard(duelRandom, guess);
     const st = ref.current.stats;
     const card = { color: draw.color, suit: draw.suit };
     if (draw.won) {
       track("gambleWin");
       wallet.add(g.amount);
       sessionStore.recordSlotAdjustment(g.amount);
+      duel.onGamble(g.amount);
       const rounds = g.rounds + 1;
       const amount = g.amount * 2;
       sfx.win();
@@ -858,6 +880,7 @@ try {
       const lost = Math.min(g.amount, wallet.getBalance());
       wallet.add(-lost);
       sessionStore.recordSlotAdjustment(-lost);
+      duel.onGamble(-lost);
       sfx.lose();
       set({
         gamble: { amount: 0, rounds: g.rounds + 1, phase: "result", card, won: false, guess },
@@ -940,6 +963,7 @@ useEffect(() => {
   }
   function buyBonus(direct = false) {
     const c = ref.current;
+    if (duel.active()) return;
     if (c.busy || c.fs || wallet.getBalance() < bonusPrice) return;
     if (direct) {
       void runBuy(bonusPrice);
@@ -959,7 +983,7 @@ useEffect(() => {
   };
 
   function setBetIdx(i: number) {
-    if (ref.current.busy) return;
+    if (ref.current.busy || duel.active()) return;
     const next = Math.min(BET_LEVELS.length - 1, Math.max(0, i));
     if (next === ref.current.betIdx) return;
     set({ betIdx: next, confirmBuy: false });

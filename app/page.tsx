@@ -40,6 +40,7 @@ import { motion, startRest } from "../lib/motion";
 import { cloud } from "../lib/cloud";
 import { board } from "../lib/leaderboard";
 import { nick } from "../lib/nick";
+import { friends } from "../lib/friends";
 import HotkeysOverlay from "../components/HotkeysOverlay";
 import { useBalanceFlash } from "../hooks/useBalanceFlash";
 import { sessionStore } from "../lib/sessionStore";
@@ -126,7 +127,16 @@ export default function Home() {
       }
     };
     window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    // Other screens can open a game (a duel opens the slot machine).
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (isTab(id)) openGame(id);
+    };
+    window.addEventListener("royal-ace:open-game", onOpen);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("royal-ace:open-game", onOpen);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // Games are loaded the first time they are opened, then kept (a hand or
@@ -246,6 +256,7 @@ export default function Home() {
     void cloud.boot();
     board.start();
     nick.start();
+    friends.start();
     // Play time: counted while the page is visible and used in the last 2 minutes.
     let lastInput = Date.now();
     const onInput = () => (lastInput = Date.now());

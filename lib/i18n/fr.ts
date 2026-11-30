@@ -1355,4 +1355,13 @@ export const FR: Record<string, string> = {
 "3rd 12": "3e 12",
 "Dealing…": "Distribution…",
 "Shuffling a new shoe…": "On mélange un nouveau sabot…",
+"Friends": "Amis",
+"Send": "Envoyer",
+"End": "Terminer",
+"Duel won! 🏆": "Duel gagné ! 🏆",
+"Duel lost.": "Duel perdu.",
+"Tie.": "Égalité.",
+"Score sent ✓ Waiting for your friend.": "Score envoyé ✓ En attente de ton ami.",
+"Couldn't send, try again.": "Envoi impossible, réessaie.",
+"Duel finished: send your result.": "Duel terminé : envoie ton score.",
 };

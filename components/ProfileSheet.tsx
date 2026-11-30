@@ -11,13 +11,14 @@ import { useStats } from "../lib/statsStore";
 import { useShop } from "../lib/shop";
 import { AvatarBadge, useTitle } from "./Avatar";
 import RankingPanel, { Cup } from "./RankingPanel";
+import FriendsPanel from "./FriendsPanel";
 
 const fmt = (n: number) => Math.floor(n).toLocaleString("en-US");
 const signed = (n: number) => `${n >= 0 ? "+" : "−"}◈ ${fmt(Math.abs(n))}`;
 const GAME_NAME: Record<string, string> = { bj: "Blackjack", slots: "Slot machine", roulette: "Roulette", poker: "Hold'em", craps: "Craps", penalty: "Penalty", sports: "Sportsbook" };
 
 /** VIP card and weekly ranking, opened from the lobby. */
-export default function ProfileSheet({ tab: first, onClose }: { tab: "card" | "rank"; onClose: () => void }) {
+export default function ProfileSheet({ tab: first, onClose }: { tab: "card" | "rank" | "friends"; onClose: () => void }) {
   const [tab, setTab] = useState(first);
   const profile = useProfile();
   const prog = useProgression();
@@ -53,12 +54,15 @@ export default function ProfileSheet({ tab: first, onClose }: { tab: "card" | "r
       <button type="button" aria-label="Close" onClick={onClose} className="backdrop-in absolute inset-0 cursor-default bg-black/70" />
       <div className="lb-detail relative flex max-h-[min(92dvh,44rem)] w-full max-w-lg flex-col overflow-hidden">
         <div className="flex items-center gap-2 px-4 pt-4">
-          <div className="rl-tabs !grid-cols-2 flex-1" role="tablist">
+          <div className="rl-tabs !grid-cols-3 flex-1" role="tablist">
             <button type="button" role="tab" aria-selected={tab === "card"} onClick={() => setTab("card")} className={`rl-tab ${tab === "card" ? "is-on" : ""}`}>
               VIP card
             </button>
             <button type="button" role="tab" aria-selected={tab === "rank"} onClick={() => setTab("rank")} className={`rl-tab ${tab === "rank" ? "is-on" : ""}`}>
-              Weekly ranking
+              Ranking
+            </button>
+            <button type="button" role="tab" aria-selected={tab === "friends"} onClick={() => setTab("friends")} className={`rl-tab ${tab === "friends" ? "is-on" : ""}`}>
+              Friends
             </button>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="rl-icon-key">
@@ -115,8 +119,10 @@ export default function ProfileSheet({ tab: first, onClose }: { tab: "card" | "r
               </div>
               <p className="mt-3 text-center text-[10px] text-white/35">Money figures count from {career.since || "today"}. Virtual chips only.</p>
             </>
-          ) : (
+          ) : tab === "rank" ? (
             <RankingPanel onJoin={onClose} />
+          ) : (
+            <FriendsPanel onJoin={onClose} />
           )}
         </div>
       </div>

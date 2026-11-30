@@ -143,6 +143,15 @@ export async function POST(req: Request) {
         if (!uid) return json({ error: "signed-out" }, 401);
         const user = await getUser(uid);
         const ts = readCookies(req);
+        // Friends: leave every friend list and pending request.
+        const [fr, inc, out] = (await pipeline([["SMEMBERS", `friends:${uid}`], ["SMEMBERS", `freq:${uid}`], ["SMEMBERS", `fsent:${uid}`]])) as string[][];
+        const social: (string | number)[][] = [
+          ...(fr ?? []).map((f) => ["SREM", `friends:${f}`, uid]),
+          ...(inc ?? []).map((f) => ["SREM", `fsent:${f}`, uid]),
+          ...(out ?? []).map((f) => ["SREM", `freq:${f}`, uid]),
+          ["DEL", `friends:${uid}`, `freq:${uid}`, `fsent:${uid}`, `gifts:${uid}`, `pub:${uid}`, `inbox:${uid}`, `duels:${uid}`, `dstats:${uid}`],
+        ];
+        await pipeline(social);
         await pipeline([
           ["DEL", `user:${uid}`, `save:${uid}`, ...ts.map((t) => `sess:${t}`)],
           ...(user?.keys ?? []).map((k) => ["DEL", `cred:${k.id}`]),

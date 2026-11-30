@@ -8,7 +8,7 @@ export default function Page() {
     <LegalDoc
       title="Privacy policy"
       titleFr="Politique de confidentialité"
-      updated="28 November 2026"
+      updated="30 November 2026"
       en={
         <>
           <section>
@@ -79,6 +79,16 @@ export default function Page() {
               account are never shown. We also keep simple counters (rounds, total staked and won) to detect impossible results; a player
               whose results look implausible may be held back from the ranking. These figures are deleted three weeks after the end of the
               week. Legal basis: providing the ranking you join by signing in. To leave it, sign out or delete your account in Settings.
+            </p>
+          </section>
+          <section>
+            <H>Friends and duels</H>
+            <p>
+              When you are signed in, you can add friends by nickname. We then store the list of your friends and pending requests, the
+              gifts and duels between you, and a small public card (nickname, level, avatar, title, VIP card, member since, rounds played,
+              biggest win, whether you are online and which game you are playing). Your friends, and players who open your card from the
+              ranking, can see that card; your e-mail and account never appear. Gifts are paid by the house: chips are never moved from one
+              player to another. All of this is deleted with your account (Settings), and duels disappear after seven days.
             </p>
           </section>
           <section>
@@ -204,6 +214,17 @@ export default function Page() {
               gagné) pour repérer les résultats impossibles ; un joueur dont les résultats paraissent invraisemblables peut être retiré du
               classement. Ces chiffres sont supprimés trois semaines après la fin de la semaine. Base légale : la fourniture du classement
               que tu rejoins en te connectant. Pour en sortir, déconnecte-toi ou supprime ton compte dans les Réglages.
+            </p>
+          </section>
+          <section>
+            <H>Amis et duels</H>
+            <p>
+              Quand tu es connecté, tu peux ajouter des amis par leur pseudo. Nous gardons alors la liste de tes amis et des demandes en
+              attente, les cadeaux et les duels entre vous, et une petite carte publique (pseudo, niveau, avatar, titre, carte VIP, date
+              d&apos;inscription, manches jouées, plus gros gain, si tu es en ligne et à quel jeu). Tes amis, et les joueurs qui ouvrent ta
+              carte depuis le classement, peuvent la voir ; ton e-mail et ton compte n&apos;apparaissent jamais. Les cadeaux sont offerts par
+              la maison : aucun jeton ne passe d&apos;un joueur à l&apos;autre. Tout est supprimé avec ton compte (Réglages), et les duels
+              disparaissent au bout de sept jours.
             </p>
           </section>
           <section>

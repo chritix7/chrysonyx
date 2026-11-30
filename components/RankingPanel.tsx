@@ -7,6 +7,7 @@ import { useLang } from "../lib/i18n";
 import { board, useBoard } from "../lib/leaderboard";
 import { useProfile } from "../lib/profile";
 import { AvatarBadge } from "./Avatar";
+import { PlayerCard } from "./FriendsPanel";
 
 const fmt = (n: number) => Math.floor(n).toLocaleString("en-US");
 const CUP = ["#f5d778", "#d9d9e0", "#d39a62"];
@@ -44,6 +45,7 @@ export default function RankingPanel({ onJoin }: { onJoin?: () => void }) {
   }, [linked]);
   const me = b.me;
   const meIn = b.rows.some((r) => r.you);
+  const [card, setCard] = useState<string | null>(null);
 
   return (
     <div translate="no">
@@ -93,7 +95,7 @@ export default function RankingPanel({ onJoin }: { onJoin?: () => void }) {
       ) : (
         <ol className="space-y-1">
           {b.rows.slice(0, 20).map((r) => (
-            <li key={r.pos} className={`rk-row ${r.you ? "is-you" : ""} ${r.pos <= 3 ? `is-top${r.pos}` : ""}`}>
+            <li key={r.pos} className={`rk-row ${r.you ? "is-you" : ""} ${r.pos <= 3 ? `is-top${r.pos}` : ""} ${r.id ? "cursor-pointer hover:brightness-110" : ""}`} onClick={() => r.id && setCard(r.id)}>
               <span className="rk-row__pos">{r.pos}</span>
               <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate">
                 {r.you && <AvatarBadge size="sm" />}
@@ -151,6 +153,7 @@ export default function RankingPanel({ onJoin }: { onJoin?: () => void }) {
       )}
 
       {b.admin && <AdminTools fr={fr} />}
+      {card && <PlayerCard id={card} onClose={() => setCard(null)} />}
     </div>
   );
 }

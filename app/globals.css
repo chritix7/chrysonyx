@@ -3620,3 +3620,14 @@ html.reduce-motion .adv__snow, html.reduce-motion .lb-root.is-winter::before, ht
 /* Blackjack actions on phones: one row of five, labels kept inside. */
 @media (max-width: 639px) { .bj-acts > button { padding-left: 2px; padding-right: 2px; letter-spacing: 0.01em; font-size: 11.5px; } }
 @media (max-width: 380px) { .bj-acts > button { font-size: 10.5px; } }
+
+/* ───────── Friends & duels ───────── */
+.fr-add { border-radius: 12px; border: 1px solid rgba(240, 211, 139, 0.2); background: rgba(0, 0, 0, 0.25); padding: 0.6rem 0.65rem; }
+.fr-dot { position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; border-radius: 999px; background: #4b4f57; box-shadow: 0 0 0 2px #121214; }
+.fr-dot.is-on { background: #4ade80; box-shadow: 0 0 0 2px #121214, 0 0 8px rgba(74, 222, 128, 0.7); }
+.fr-act { flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 10px; border: 1px solid rgba(240, 211, 139, 0.3); background: rgba(240, 211, 139, 0.06); font-size: 14px; color: #f5d778; transition: background 0.15s; }
+.fr-act:hover:not(:disabled) { background: rgba(240, 211, 139, 0.16); }
+.fr-act:disabled { opacity: 0.45; }
+.fr-act.is-duel { font-size: 15px; }
+.duel-hud { display: flex; align-items: center; gap: 0.55rem; border-radius: 999px; border: 1px solid rgba(240, 211, 139, 0.55); background: linear-gradient(180deg, #1e180c, #0a0805); padding: 0.3rem 0.4rem 0.3rem 0.8rem; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 14px rgba(240, 211, 139, 0.15); font-size: 11.5px; font-weight: 700; color: #efe2bd; }
+.duel-hud__k { font-family: var(--font-display), Georgia, serif; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #f5d778; }

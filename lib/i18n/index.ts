@@ -190,6 +190,7 @@ const PATTERNS: [RegExp, (...m: string[]) => string][] = [
   [/^Good (morning|afternoon|evening|night)$/, (m) => tr(m)],
   [/^Chip (\d[\d,]*)$/, (_, v) => `Jeton ${v}`],
   [/^Bet (\d[\d,]*)$/, (_, v) => `Mise ${v}`],
+  [/^Play (Blackjack|Slot machines|Roulette|Casino Hold'em|Craps|Penalty|Sportsbook)$/, (_, v) => `Jouer · ${tr(v)}`],
 ];
 
 export function translateText(s: string): string {
