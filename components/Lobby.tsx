@@ -550,7 +550,7 @@ export default function Lobby({
   const seasonState = useSeason();
   const seasonTier = tierOf(seasonState.points);
   const seasonReady = Array.from({ length: seasonTier }, (_, i) => i + 1).filter((t) => !seasonState.claimed.includes(t)).length;
-  const seasonName = seasonOf(dayKey || undefined);
+  const seasonName = dayKey ? seasonOf(dayKey) : { en: "Winter", fr: "Hiver" };
   const claimBonus = () => setStreakOpen(true);
   useEffect(() => {
     const on = () => setStreakOpen(true);
