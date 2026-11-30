@@ -24,6 +24,7 @@ export default function AgeGate() {
       localStorage.setItem(AGE_KEY, "1");
     } catch {}
     setOpen(false);
+    window.dispatchEvent(new CustomEvent("royal-ace:age-ok"));
   };
   return (
     <div className="age-gate" role="dialog" aria-modal="true" aria-labelledby="age-title" translate="no">

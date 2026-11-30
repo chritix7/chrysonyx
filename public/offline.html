@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070708">
+<title>Chrysonyx · Hors ligne</title>
+<style>
+  html,body{margin:0;height:100%;background:#070708;color:#efe2bd;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    padding:max(1.5rem,calc(env(safe-area-inset-top) + 1rem)) 1.75rem max(1.5rem,calc(env(safe-area-inset-bottom) + 1rem));
+    box-sizing:border-box;background:radial-gradient(90% 55% at 50% 30%,rgba(240,211,139,.16),transparent 65%),#070708}
+  img{width:112px;height:112px;border-radius:22%;box-shadow:0 0 50px rgba(240,211,139,.3)}
+  .brand{margin-top:1.4rem;font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:.32em;font-size:15px;color:#f3e2a6}
+  h1{margin:.9rem 0 .4rem;font-family:Georgia,"Times New Roman",serif;font-size:30px;line-height:1.15;color:#f3ead2}
+  p{max-width:20rem;margin:0 auto;font-size:14.5px;line-height:1.55;color:rgba(255,255,255,.65)}
+  .chip{display:inline-flex;align-items:center;gap:.45rem;margin-top:1.2rem;border-radius:999px;border:1px solid rgba(240,211,139,.3);background:rgba(240,211,139,.07);padding:.4rem .9rem;font-size:12.5px;font-weight:700}
+  .dot{width:8px;height:8px;border-radius:999px;background:#f0b24a;box-shadow:0 0 8px #f0b24a;animation:p 1.6s ease-in-out infinite}
+  @keyframes p{50%{opacity:.35}}
+  button{margin-top:1.8rem;width:100%;max-width:20rem;border:0;border-radius:999px;padding:1rem;font-family:Georgia,serif;font-size:15px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#1a1406;background:linear-gradient(180deg,#f8e3a2,#d4a94e 55%,#a77a2a);box-shadow:0 10px 30px rgba(212,169,78,.3)}
+</style>
+</head>
+<body>
+  <img src="/icon-192.png?v=2" alt="">
+  <div class="brand">CHRYSONYX</div>
+  <h1 id="t">Pas de connexion</h1>
+  <p id="s">Tes jetons et ta progression sont en sécurité sur cet appareil. Reviens dès que le réseau est de retour.</p>
+  <div class="chip"><span class="dot"></span><span id="c">On réessaie tout seul…</span></div>
+  <button id="b" onclick="location.reload()">Réessayer</button>
+<script>
+  if (!/^fr/i.test(navigator.language || "")) {
+    document.documentElement.lang = "en";
+    document.getElementById("t").textContent = "No connection";
+    document.getElementById("s").textContent = "Your chips and progress are safe on this device. Come back as soon as the network is back.";
+    document.getElementById("c").textContent = "Trying again by itself…";
+    document.getElementById("b").textContent = "Try again";
+  }
+  addEventListener("online", function () { location.reload(); });
+  setInterval(function () { if (navigator.onLine) fetch("/", { cache: "no-store" }).then(function () { location.reload(); }).catch(function () {}); }, 8000);
+</script>
+</body>
+</html>

@@ -1,9 +1,25 @@
 /** The app's version and what changed: shown once after each update. */
-export const APP_VERSION = "1.7.0";
+export const APP_VERSION = "1.8.0";
 
 export type Release = { v: string; date: string; en: string[]; fr: string[] };
 
 export const CHANGELOG: Release[] = [
+  {
+    v: "1.8.0",
+    date: "2026-11-30",
+    en: [
+      "Welcome screens for new players",
+      "Install Chrysonyx on your home screen in a few taps (step-by-step on iPhone)",
+      "No network? An elegant offline screen, and you can keep playing",
+      "Responsible play: a gentle break reminder after each hour of play",
+    ],
+    fr: [
+      "Des écrans de bienvenue pour les nouveaux joueurs",
+      "Installe Chrysonyx sur ton écran d'accueil en quelques gestes (pas à pas sur iPhone)",
+      "Pas de réseau ? Un écran hors ligne élégant, et tu peux continuer à jouer",
+      "Jeu responsable : un rappel de pause tout en douceur après chaque heure de jeu",
+    ],
+  },
   {
     v: "1.7.0",
     date: "2026-11-30",

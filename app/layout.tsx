@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Cinzel, Geist, Geist_Mono, UnifrakturMaguntia, Share_Tech_Mono } from "next/font/google";
 import "./globals.css";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
-import PwaInstallBanner from "@/components/PwaInstallBanner";
 import { SITE } from "../lib/site";
 
 const geistSans = Geist({
@@ -103,7 +102,6 @@ export default function RootLayout({
         </div>
         {children}
         <ServiceWorkerRegistrar />
-        <PwaInstallBanner />
       </body>
     </html>
   );

@@ -45,6 +45,10 @@ import { nav, type NavView } from "../lib/nav";
 import AppTabBar from "../components/AppTabBar";
 import { InboxBell } from "../components/Inbox";
 import WhatsNew from "../components/WhatsNew";
+import WelcomeIntro from "../components/WelcomeIntro";
+import InstallGuide from "../components/InstallGuide";
+import OfflineBanner from "../components/OfflineBanner";
+import PlayBreak from "../components/PlayBreak";
 import { push } from "../lib/push";
 import { season } from "../lib/season";
 import { referral } from "../lib/referral";
@@ -607,6 +611,10 @@ export default function Home() {
       <SiteStats />
       <BragPrompt />
       <WhatsNew />
+      <WelcomeIntro />
+      <InstallGuide />
+      <OfflineBanner />
+      <PlayBreak />
     </main>
   );
 }
