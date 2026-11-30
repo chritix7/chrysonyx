@@ -97,7 +97,9 @@ export default function Page() {
             <p>
               To know how many people visit and which pages they open, we use Vercel Web Analytics. It sets no cookie and stores nothing on your
               device; it only gives us aggregate, anonymous figures (visits, pages, country, type of device) and is used for nothing else. Legal
-              basis: our legitimate interest in running the site. You can turn it off at any time in Settings, &quot;Anonymous visit stats&quot;.
+              basis: our legitimate interest in running the site. The app also counts, with the same random device code it uses to show how many
+              players are online, how many players come each day, how long the app stays open and whether players come back; these counts are
+              anonymous, never linked to your account, and deleted after 60 days. You can turn both off at any time in Settings, &quot;Anonymous visit stats&quot;.
             </p>
           </section>
           <section>
@@ -234,8 +236,10 @@ export default function Page() {
             <p>
               Pour savoir combien de personnes viennent et quelles pages elles ouvrent, nous utilisons Vercel Web Analytics. Cet outil ne dépose
               aucun cookie et n&apos;enregistre rien sur ton appareil ; il nous donne seulement des chiffres globaux et anonymes (visites, pages,
-              pays, type d&apos;appareil) et ne sert à rien d&apos;autre. Base légale : notre intérêt légitime à faire fonctionner le site. Tu peux
-              le désactiver à tout moment dans Réglages, « Statistiques de visite anonymes ».
+              pays, type d&apos;appareil) et ne sert à rien d&apos;autre. Base légale : notre intérêt légitime à faire fonctionner le site.
+              L&apos;appli compte aussi, avec le même code d&apos;appareil aléatoire qui sert à afficher les joueurs en ligne, combien de joueurs
+              viennent chaque jour, combien de temps l&apos;appli reste ouverte et si les joueurs reviennent ; ces chiffres sont anonymes, jamais
+              liés à ton compte, et effacés au bout de 60 jours. Tu peux désactiver les deux à tout moment dans Réglages, « Statistiques de visite anonymes ».
             </p>
           </section>
           <section>

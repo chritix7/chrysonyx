@@ -4,6 +4,7 @@
  * Server only.
  */
 import { pipeline, redis } from "./redis";
+import { parisDay } from "./stats";
 import { randomId, type StoredKey } from "./webauthn";
 
 export type User = { name: string; created: number; keys: StoredKey[]; email?: string; google?: string; nick?: string; nickAt?: number; refCode?: string; referredBy?: string };
@@ -75,12 +76,14 @@ export async function accountFor(req: Request, id: { google?: string; email?: st
     ["GET", id.email ? `idp:email:${id.email}` : "idp:none"],
   ])) as (string | null)[];
   const uid = byGoogle ?? byEmail ?? (await sessionUser(req)) ?? randomId(16);
-  const user = (await getUser(uid)) ?? { name: cleanName(id.name), created: Date.now(), keys: [] };
+  const existing = await getUser(uid);
+  const user = existing ?? { name: cleanName(id.name), created: Date.now(), keys: [] };
   if (id.google && !user.google) user.google = id.google;
   if (id.email && !user.email) user.email = id.email;
   const cmds: (string | number)[][] = [["SET", `user:${uid}`, JSON.stringify(user)]];
   if (id.google && !byGoogle) cmds.push(["SET", `idp:google:${id.google}`, uid]);
   if (id.email && !byEmail) cmds.push(["SET", `idp:email:${id.email}`, uid]);
+  if (!existing) cmds.push(["INCR", `st:sign:${parisDay()}`], ["EXPIRE", `st:sign:${parisDay()}`, 60 * 60 * 24 * 60]);
   await pipeline(cmds);
   return { uid, user };
 }

@@ -9,6 +9,7 @@ import { board, useBoard } from "../lib/leaderboard";
 import { useProfile } from "../lib/profile";
 import { AvatarBadge } from "./Avatar";
 import { PlayerCard } from "./FriendsPanel";
+import AdminStats from "./AdminStats";
 
 const fmt = (n: number) => Math.floor(n).toLocaleString("en-US");
 const CUP = ["#f5d778", "#d9d9e0", "#d39a62"];
@@ -179,6 +180,9 @@ function AdminTools({ fr }: { fr: boolean }) {
   return (
     <section className="rk-admin">
       <p className="rk-admin__h">{fr ? "Admin · visible par toi seul" : "Admin · only you see this"}</p>
+      <p className="rk-admin__h">{fr ? "Statistiques" : "Stats"}</p>
+      <AdminStats fr={fr} />
+      <p className="rk-admin__h mt-3">{fr ? "Créditer mon compte" : "Credit my account"}</p>
       <div className="flex gap-2">
         <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="numeric" className="rk-admin__in" aria-label={fr ? "Montant" : "Amount"} />
         <button type="button" onClick={grant} disabled={busy} className="rk-admin__btn">

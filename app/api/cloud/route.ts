@@ -3,6 +3,7 @@
  * ID), Google or an e-mail link (see /api/auth); the save is the player's
  * royalace:* data. No password. Everything here goes through POST { op, ... }.
  */
+import { parisDay } from "../../../lib/server/stats";
 import { cleanEmail, cleanName, getSave, getUser, json, newSession, readCookies, sessionCookies, sessionUser } from "../../../lib/server/account";
 import { mailReady, sendLoginLink } from "../../../lib/server/mail";
 import { pipeline, redis, redisReady } from "../../../lib/server/redis";
@@ -83,12 +84,14 @@ export async function POST(req: Request) {
         const { challenge, uid, name } = JSON.parse(c) as { challenge: string; uid: string; name: string };
         const cred = body.credential as { clientDataJSON: string; attestationObject: string };
         const key = verifyRegistration(cred, challenge, origin, rpId);
-        const user = (await getUser(uid)) ?? { name, created: Date.now(), keys: [] };
+        const existing = await getUser(uid);
+        const user = existing ?? { name, created: Date.now(), keys: [] };
         user.keys = [...user.keys.filter((k) => k.id !== key.id), key].slice(-10);
         const cmds: (string | number)[][] = [
           ["SET", `user:${uid}`, JSON.stringify(user)],
           ["SET", `cred:${key.id}`, uid],
         ];
+        if (!existing) cmds.push(["INCR", `st:sign:${parisDay()}`], ["EXPIRE", `st:sign:${parisDay()}`, 60 * 60 * 24 * 60]);
         let at = 0;
         if (okData(body.data) && JSON.stringify(body.data).length <= MAX_SAVE && !(await getSave(uid))) {
           at = Date.now();

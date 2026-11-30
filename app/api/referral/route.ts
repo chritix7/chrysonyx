@@ -8,6 +8,7 @@
 import { randomInt } from "node:crypto";
 import { getUser, json, sessionUser } from "../../../lib/server/account";
 import { pipeline, redis, redisReady } from "../../../lib/server/redis";
+import { trackCount } from "../../../lib/server/stats";
 import { notify } from "../../../lib/server/social";
 
 const REF_PRIZE = 50_000;
@@ -68,6 +69,7 @@ export async function POST(req: Request) {
       await redis(["SET", `user:${me}`, JSON.stringify({ ...u, referredBy: ref })]);
       if (count >= REF_MAX) return json({ ok: true, rewarded: false });
       await pipeline([["SADD", `refs:${ref}`, me], ["INCRBY", `refprize:${me}`, REF_PRIZE], ["INCRBY", `refprize:${ref}`, REF_PRIZE]]);
+      await trackCount("ref").catch(() => {});
       await notify(ref, { kind: "referral", text: u.nick ?? "Player", at: Date.now() });
       return json({ ok: true, rewarded: true });
     }

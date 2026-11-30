@@ -25,11 +25,20 @@ function deviceId() {
   }
 }
 
+/** Same switch as the visit stats in Settings ("royalace:no-stats"). */
+function noStats() {
+  try {
+    return localStorage.getItem("royalace:no-stats") === "1";
+  } catch {
+    return false;
+  }
+}
+
 async function beat() {
   const id = deviceId();
   if (!id || document.visibilityState !== "visible") return;
   try {
-    const r = await fetch("/api/online", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) }).then((x) => x.json());
+    const r = await fetch("/api/online", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, stats: noStats() ? 0 : 1 }) }).then((x) => x.json());
     if (typeof r.online === "number" && r.online > 0) {
       online = r.online;
       emit();
