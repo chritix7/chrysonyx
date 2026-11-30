@@ -3631,3 +3631,49 @@ html.reduce-motion .adv__snow, html.reduce-motion .lb-root.is-winter::before, ht
 .fr-act.is-duel { font-size: 15px; }
 .duel-hud { display: flex; align-items: center; gap: 0.55rem; border-radius: 999px; border: 1px solid rgba(240, 211, 139, 0.55); background: linear-gradient(180deg, #1e180c, #0a0805); padding: 0.3rem 0.4rem 0.3rem 0.8rem; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 14px rgba(240, 211, 139, 0.15); font-size: 11.5px; font-weight: 700; color: #efe2bd; }
 .duel-hud__k { font-family: var(--font-display), Georgia, serif; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #f5d778; }
+
+/* ───────── Phone tab bar ───────── */
+.app-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 165; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: calc(3.65rem + env(safe-area-inset-bottom)); padding: 0 0.25rem env(safe-area-inset-bottom); border-top: 1px solid rgba(240, 211, 139, 0.22); background: linear-gradient(180deg, rgba(20, 18, 14, 0.96), rgba(8, 8, 9, 0.98)); box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(245, 215, 120, 0.08); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: tabbar-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.app-tabbar::before { content: ""; position: absolute; left: 12%; right: 12%; top: -1px; height: 1px; background: linear-gradient(90deg, transparent, rgba(245, 215, 120, 0.7), transparent); }
+@keyframes tabbar-in { from { transform: translateY(100%); } to { transform: none; } }
+.app-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: rgba(239, 226, 189, 0.48); -webkit-tap-highlight-color: transparent; transition: color 0.2s; }
+.app-tab:active .app-tab__icon { transform: scale(0.9); }
+.app-tab.is-on { color: #f5d778; }
+.app-tab.is-on::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 2px; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, #a87a2c, #f5d778, #a87a2c); box-shadow: 0 0 10px rgba(245, 215, 120, 0.6); }
+.app-tab__icon { position: relative; display: block; width: 23px; height: 23px; transition: transform 0.15s; }
+.app-tab__icon svg { width: 100%; height: 100%; }
+.app-tab.is-on .app-tab__icon svg { filter: drop-shadow(0 0 6px rgba(245, 215, 120, 0.45)); }
+.app-tab__label { font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; line-height: 1; }
+.app-tab__badge { position: absolute; top: -5px; right: -9px; min-width: 16px; height: 16px; border-radius: 999px; padding: 0 4px; background: linear-gradient(180deg, #ff5a5f, #d6252b); box-shadow: 0 0 0 2px #0c0b09; font-size: 9.5px; font-weight: 800; line-height: 16px; color: #fff; text-align: center; }
+@media (max-width: 1023px) {
+  html.has-tabbar .app-lobby { height: calc(100dvh - 10.15rem - env(safe-area-inset-top) - 3.65rem - env(safe-area-inset-bottom) + 0.6rem) !important; min-height: 420px !important; }
+  html.has-tabbar .app-page, html.has-tabbar .app-sheet { bottom: calc(3.65rem + env(safe-area-inset-bottom)); }
+}
+
+/* ───────── Profile screen ───────── */
+.pf-case { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; border-radius: 14px; border: 1px solid rgba(240, 211, 139, 0.2); background: radial-gradient(120% 100% at 50% 0%, rgba(240, 211, 139, 0.1), rgba(0, 0, 0, 0.35)); padding: 0.55rem; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), inset 0 -18px 24px rgba(0, 0, 0, 0.35); }
+.pf-cup { display: flex; flex-direction: column; align-items: center; gap: 1px; border-radius: 10px; background: rgba(0, 0, 0, 0.3); padding: 0.45rem 0.2rem 0.35rem; }
+.pf-cup.is-1 { box-shadow: inset 0 0 0 1px rgba(245, 215, 120, 0.45), 0 0 12px rgba(245, 215, 120, 0.12); }
+.pf-cup__p { font-family: var(--font-display), Georgia, serif; font-size: 11px; font-weight: 700; color: #f3e2a6; }
+.pf-cup__d { font-size: 9.5px; color: rgba(255, 255, 255, 0.45); }
+
+/* ───────── App motion & gestures ───────── */
+.sheet-handle { display: flex; justify-content: center; padding: 0.5rem 0 0.15rem; touch-action: none; }
+.sheet-handle span { width: 2.4rem; height: 4px; border-radius: 999px; background: rgba(240, 211, 139, 0.35); }
+.tab-fade { animation: tab-fade 0.22s ease-out both; }
+@keyframes tab-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) { .app-page { animation: app-page-slide 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards; } }
+@keyframes app-page-slide { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+html.reduce-motion .tab-fade, html.reduce-motion .app-page { animation: none !important; }
+
+/* ───────── Notification centre ───────── */
+.nt-row { display: flex; width: 100%; align-items: center; gap: 0.65rem; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.06); background: rgba(0, 0, 0, 0.3); padding: 0.6rem 0.7rem; transition: background 0.15s, border-color 0.15s; }
+.nt-row:hover { border-color: rgba(240, 211, 139, 0.3); }
+.nt-row.is-new { border-color: rgba(240, 211, 139, 0.4); background: linear-gradient(90deg, rgba(240, 211, 139, 0.12), rgba(240, 211, 139, 0.02)); }
+.nt-row__icon { display: flex; width: 2.1rem; height: 2.1rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 10px; background: rgba(240, 211, 139, 0.08); box-shadow: inset 0 0 0 1px rgba(240, 211, 139, 0.2); font-size: 16px; }
+.nt-row__t { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.3; color: #ece3c9; }
+.nt-row__s { display: block; margin-top: 1px; font-size: 10.5px; color: rgba(255, 255, 255, 0.42); }
+@media (max-width: 430px) { .rl-key { letter-spacing: 0.02em; font-size: 8.5px; padding: 0 0.15rem; } }
+@media (max-width: 380px) { .rl-key { font-size: 8px; } }
+@media (min-width: 1024px) { .app-tabbar { display: none !important; } }
+@media (min-width: 640px) { .sheet-handle { display: none !important; } }

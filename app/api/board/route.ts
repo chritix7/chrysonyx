@@ -8,6 +8,7 @@
 import { boardName, countRound, MAX_BATCH, PODIUM_PRIZES, prevWeek, type Trophy, MAX_PER_MIN, suspicious, weekEnds, weekKey, type WeekStats } from "../../../lib/board";
 import { getUser, json, sessionUser } from "../../../lib/server/account";
 import { isAdminUser } from "../../../lib/server/admin";
+import { notify } from "../../../lib/server/social";
 import { pipeline, redis, redisReady } from "../../../lib/server/redis";
 
 const KEEP = 60 * 60 * 24 * 21; // weeks stay readable for three weeks
@@ -48,6 +49,7 @@ async function settle(wk: string) {
     cmds.push(["LPUSH", `trophies:${u}`, JSON.stringify(t)], ["HINCRBY", "tcount", u, 1], ["SET", `prize:${u}:${last}`, PODIUM_PRIZES[i], "EX", 60 * 60 * 24 * 30]);
   });
   if (cmds.length) await pipeline(cmds);
+  await Promise.all(podium.map(([u], i) => notify(u, { kind: "trophy", text: String(i + 1), at: Date.now() })));
 }
 
 export async function GET(req: Request) {

@@ -41,9 +41,9 @@ export type PublicCard = {
   pub: { level?: number; vip?: string; avatar?: string; title?: string; card?: string; since?: string; rounds?: number; biggest?: number; game?: string };
   online: boolean;
 };
-type State = { loaded: boolean; loading: boolean; error: string; nick: string | null; friends: Friend[]; incoming: Friend[]; outgoing: Friend[]; gifts: Gift[]; duels: DuelView[] };
+type State = { loaded: boolean; loading: boolean; error: string; nick: string | null; friends: Friend[]; incoming: Friend[]; outgoing: Friend[]; gifts: Gift[]; duels: DuelView[]; myDuels: { won: number; lost: number; tied: number } };
 
-let state: State = { loaded: false, loading: false, error: "", nick: null, friends: [], incoming: [], outgoing: [], gifts: [], duels: [] };
+let state: State = { loaded: false, loading: false, error: "", nick: null, friends: [], incoming: [], outgoing: [], gifts: [], duels: [], myDuels: { won: 0, lost: 0, tied: 0 } };
 const listeners = new Set<() => void>();
 const set = (p: Partial<State>) => {
   state = { ...state, ...p };
@@ -94,9 +94,13 @@ export const friends = {
     let was = false;
     cloud.subscribe(() => {
       const on = cloud.get().linked;
-      if (on && !was) void sendPub();
+      if (on && !was) {
+        void sendPub();
+        void friends.refresh();
+      }
       was = on;
     });
+    window.setInterval(() => document.visibilityState === "visible" && cloud.get().linked && void friends.refresh(), 2 * 60_000);
     window.setInterval(() => document.visibilityState === "visible" && void sendPub(), 4 * 60_000);
     window.addEventListener("hashchange", () => void sendPub());
   },

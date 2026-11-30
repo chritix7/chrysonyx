@@ -1364,4 +1364,7 @@ export const FR: Record<string, string> = {
 "Score sent ✓ Waiting for your friend.": "Score envoyé ✓ En attente de ton ami.",
 "Couldn't send, try again.": "Envoi impossible, réessaie.",
 "Duel finished: send your result.": "Duel terminé : envoie ton score.",
+"· member since": "· membre depuis",
+"this week": "cette semaine",
+"Money figures count from": "Les montants comptent depuis le",
 };

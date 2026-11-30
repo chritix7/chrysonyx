@@ -3,6 +3,7 @@ import { useLang } from "../lib/i18n";
 import { LegalFooter } from "./LegalDoc";
 
 import ProfileSheet from "./ProfileSheet";
+import type { NavView } from "../lib/nav";
 import AdventSheet from "./AdventSheet";
 import { adventStatus, isWinter, useAdvent } from "../lib/advent";
 import { careerStore, useCareer } from "../lib/career";
@@ -441,10 +442,27 @@ export default function Lobby({
       setNameNotice(err === "reserved" ? "reserved" : "taken");
       setNameOpen(true);
     };
+    const onEdit = () => setNameOpen(true);
+    const onAdvent = () => setAdventOpen(true);
+    window.addEventListener("royal-ace:advent", onAdvent);
     window.addEventListener("royal-ace:nick-needed", onNeed);
-    return () => window.removeEventListener("royal-ace:nick-needed", onNeed);
+    window.addEventListener("royal-ace:edit-name", onEdit);
+    return () => {
+      window.removeEventListener("royal-ace:nick-needed", onNeed);
+      window.removeEventListener("royal-ace:edit-name", onEdit);
+      window.removeEventListener("royal-ace:advent", onAdvent);
+    };
   }, []);
-  const [profileTab, setProfileTab] = useState<null | "card" | "rank">(null);
+  const [profileTab, setProfileTab] = useState<null | "card" | "rank" | "friends">(null);
+  // The phone tab bar (and notifications) open these screens.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const v = (e as CustomEvent<NavView>).detail;
+      setProfileTab(v === "rank" ? "rank" : v === "friends" ? "friends" : v === "profile" ? "card" : null);
+    };
+    window.addEventListener("royal-ace:nav", on);
+    return () => window.removeEventListener("royal-ace:nav", on);
+  }, []);
   const career = useCareer();
   const boardMe = useBoard().me;
   useAdvent();
@@ -527,6 +545,15 @@ export default function Lobby({
     const got = dailyStore.claim();
     if (got) setFlash(`Daily bonus · +◈ ${fmt(got)}`);
   };
+  // The notification centre can claim it.
+  useEffect(() => {
+    const on = () => {
+      const got = dailyStore.claim();
+      if (got) setFlash(`Daily bonus · +◈ ${fmt(got)}`);
+    };
+    window.addEventListener("royal-ace:claim-bonus", on);
+    return () => window.removeEventListener("royal-ace:claim-bonus", on);
+  }, []);
 
   const nameBlock = (
     <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">

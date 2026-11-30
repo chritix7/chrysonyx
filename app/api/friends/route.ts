@@ -61,7 +61,10 @@ export async function GET(req: Request) {
     // Friends online first, then by this week's score.
     fl.sort((a, b) => Number(b.online) - Number(a.online) || (b.week ?? -1e15) - (a.week ?? -1e15));
     const g = (gifts ?? []).map((x) => JSON.parse(x) as { from: string; amount: number; at: number });
-    return json({ nick: (await getUser(me))?.nick ?? null, friends: fl, incoming: inl, outgoing: outl, gifts: g });
+    const ds = (await redis<unknown[]>(["HGETALL", `dstats:${me}`])) ?? [];
+    const myDuels: Record<string, number> = { won: 0, lost: 0, tied: 0 };
+    for (let i = 0; i + 1 < ds.length; i += 2) myDuels[String(ds[i])] = Number(ds[i + 1]) || 0;
+    return json({ nick: (await getUser(me))?.nick ?? null, friends: fl, incoming: inl, outgoing: outl, gifts: g, myDuels });
   } catch {
     return json({ error: "unavailable" }, 503);
   }

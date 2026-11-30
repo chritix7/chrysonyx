@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { installExitAnimations } from "../lib/exitAnimations";
 import AchievementsPanel from "../components/AchievementsPanel";
 import AudioControls from "../components/AudioControls";
@@ -35,12 +35,18 @@ import AgeGate from "../components/AgeGate";
 import DomainMove from "../components/DomainMove";
 import SiteStats from "../components/SiteStats";
 import BragPrompt from "../components/BragPrompt";
-import { i18n } from "../lib/i18n";
+import { i18n, useLang } from "../lib/i18n";
 import { motion, startRest } from "../lib/motion";
 import { cloud } from "../lib/cloud";
 import { board } from "../lib/leaderboard";
 import { nick } from "../lib/nick";
 import { friends } from "../lib/friends";
+import { nav, type NavView } from "../lib/nav";
+import AppTabBar from "../components/AppTabBar";
+import { InboxBell } from "../components/Inbox";
+import WhatsNew from "../components/WhatsNew";
+import { push } from "../lib/push";
+import { useEdgeSwipe } from "../lib/swipe";
 import HotkeysOverlay from "../components/HotkeysOverlay";
 import { useBalanceFlash } from "../hooks/useBalanceFlash";
 import { sessionStore } from "../lib/sessionStore";
@@ -112,10 +118,23 @@ export default function Home() {
       history.replaceState(null, "", location.pathname + location.search);
     } catch {}
   };
+  const inLobbyRef = useRef(inLobby);
+  inLobbyRef.current = inLobby;
+  const goLobbyRef = useRef(goLobby);
+  goLobbyRef.current = goLobby;
+  // Phones: swipe from the left edge to come back to the lobby (as in an app).
+  useEdgeSwipe(() => goLobbyRef.current(), !inLobby);
   useEffect(() => {
     profileStore.hydrate();
     const fromHash = location.hash.slice(1);
     if (isTab(fromHash)) openGame(fromHash, true);
+    // A notification can open a screen (#friends, #rank, #profile).
+    else if (fromHash === "friends" || fromHash === "rank" || fromHash === "profile") {
+      try {
+        history.replaceState(null, "", location.pathname + location.search);
+      } catch {}
+      window.setTimeout(() => nav.go(fromHash as NavView), 600);
+    }
     const onPop = () => {
       const h = location.hash.slice(1);
       if (isTab(h)) {
@@ -257,6 +276,7 @@ export default function Home() {
     board.start();
     nick.start();
     friends.start();
+    void push.start();
     // Play time: counted while the page is visible and used in the last 2 minutes.
     let lastInput = Date.now();
     const onInput = () => (lastInput = Date.now());
@@ -284,10 +304,26 @@ export default function Home() {
       setSettings({ tab: d.tab ?? "settings", item: d.item });
     };
     window.addEventListener("royal-ace:settings", on);
-    return () => window.removeEventListener("royal-ace:settings", on);
+    // The phone tab bar: the shop is a page of its own; other screens live on the lobby.
+    const onNav = (e: Event) => {
+      const v = (e as CustomEvent<NavView>).detail;
+      if (v === "shop") setSettings({ tab: "shop" });
+      else setSettings((cur) => (cur?.tab === "shop" ? null : cur));
+      if (v !== "shop" && !inLobbyRef.current) goLobbyRef.current();
+    };
+    window.addEventListener("royal-ace:nav", onNav);
+    return () => {
+      window.removeEventListener("royal-ace:settings", on);
+      window.removeEventListener("royal-ace:nav", onNav);
+    };
   }, []);
+  useEffect(() => {
+    if (settings?.tab === "shop") nav.set("shop");
+    else if (nav.get() === "shop") nav.set("lobby");
+  }, [settings]);
   // First-launch tour of the lobby, once the name has been asked.
   const profile = useProfile();
+  const lang = useLang();
   const [tourOpen, setTourOpen] = useState(false);
   useEffect(() => {
     if (!inLobby || !profile.asked) return;
@@ -419,6 +455,7 @@ export default function Home() {
     <div className="hidden">
       <AudioControls />
     </div>
+    <InboxBell />
     <button
       type="button"
       onClick={() => setSettings({ tab: "shop" })}
@@ -467,7 +504,7 @@ export default function Home() {
 
         {/* Les deux jeux restent montés : on ne perd pas une manche en changeant d'onglet. */}
         {inLobby && (
-          <div className="app-view-in h-[calc(100dvh_-_10.15rem_-_env(safe-area-inset-top))] min-h-[480px] lg:h-[calc(100dvh-10rem)] lg:min-h-[540px]">
+          <div className="app-lobby app-view-in h-[calc(100dvh_-_10.15rem_-_env(safe-area-inset-top))] min-h-[480px] lg:h-[calc(100dvh-10rem)] lg:min-h-[540px]">
             <Lobby
               desktop={lgUp}
               onPlay={(id) => openGame(id)}
@@ -541,6 +578,7 @@ export default function Home() {
       </section>
 
       <ChipFly />
+      {inLobby && <AppTabBar fr={lang === "fr"} />}
 
       <RewardsPanel open={rewardsOpen} onClose={() => setRewardsOpen(false)} />
       <AchievementsPanel
@@ -558,6 +596,7 @@ export default function Home() {
       <DomainMove />
       <SiteStats />
       <BragPrompt />
+      <WhatsNew />
     </main>
   );
 }

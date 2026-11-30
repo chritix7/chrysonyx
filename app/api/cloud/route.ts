@@ -149,7 +149,8 @@ export async function POST(req: Request) {
           ...(fr ?? []).map((f) => ["SREM", `friends:${f}`, uid]),
           ...(inc ?? []).map((f) => ["SREM", `fsent:${f}`, uid]),
           ...(out ?? []).map((f) => ["SREM", `freq:${f}`, uid]),
-          ["DEL", `friends:${uid}`, `freq:${uid}`, `fsent:${uid}`, `gifts:${uid}`, `pub:${uid}`, `inbox:${uid}`, `duels:${uid}`, `dstats:${uid}`],
+          ["DEL", `friends:${uid}`, `freq:${uid}`, `fsent:${uid}`, `gifts:${uid}`, `pub:${uid}`, `inbox:${uid}`, `duels:${uid}`, `dstats:${uid}`, `push:${uid}`],
+          ["SREM", "pushusers", uid],
         ];
         await pipeline(social);
         await pipeline([

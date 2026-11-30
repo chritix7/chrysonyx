@@ -4,6 +4,7 @@
 import { weekKey } from "../board";
 import { getUser } from "./account";
 import { pipeline, redis } from "./redis";
+import { pushReady, sendPush, type PushSub } from "./webpush";
 
 export type Pub = { level?: number; vip?: string; avatar?: string; title?: string; card?: string; since?: string; rounds?: number; biggest?: number; game?: string; at?: number };
 
@@ -45,7 +46,36 @@ export const utcDay = () => new Date().toISOString().slice(0, 10);
 
 export const isId = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9_-]{6,64}$/.test(v);
 
-/** A line in the player's inbox (the notification centre reads it). */
+/** A line in the player's inbox (the notification centre reads it), and a push if they turned them on. */
 export async function notify(uid: string, n: { kind: string; text: string; at: number; ref?: string }) {
   await pipeline([["LPUSH", `inbox:${uid}`, JSON.stringify(n)], ["LTRIM", `inbox:${uid}`, 0, 49], ["EXPIRE", `inbox:${uid}`, 60 * 60 * 24 * 30]]);
+  await pushTo(uid, (fr) => pushText(n.kind, n.text, fr)).catch(() => {});
+}
+
+/** The push wording, in the language the phone asked for. */
+export function pushText(kind: string, text: string, fr: boolean): { title: string; body: string; url: string } {
+  const L: Record<string, [string, string, string, string, string]> = {
+    request: ["New friend request", `${text} wants to be your friend`, "Nouvelle demande d'ami", `${text} veut devenir ton ami`, "/#friends"],
+    friend: ["New friend 🤝", `${text} is now your friend`, "Nouvel ami 🤝", `${text} est maintenant ton ami`, "/#friends"],
+    gift: ["A gift for you 🎁", `${text} sent you chips`, "Un cadeau pour toi 🎁", `${text} t'a envoyé des jetons`, "/#friends"],
+    duel: ["Duel! ⚔️", `${text} challenges you`, "Duel ! ⚔️", `${text} te défie`, "/#friends"],
+    "duel-done": ["Duel over 🏁", `See who won against ${text}`, "Duel terminé 🏁", `Regarde qui a gagné contre ${text}`, "/#friends"],
+    trophy: ["New trophy 🏆", `Top ${text} last week: claim your prize`, "Nouveau trophée 🏆", `Top ${text} la semaine dernière : récupère ta prime`, "/#rank"],
+    bonus: ["Your bonus is ready 💰", "Your daily chips are waiting at Chrysonyx", "Ton bonus est prêt 💰", "Tes jetons du jour t'attendent sur Chrysonyx", "/"],
+  };
+  const t = L[kind] ?? ["Chrysonyx", text, "Chrysonyx", text, "/"];
+  return fr ? { title: t[2], body: t[3], url: t[4] } : { title: t[0], body: t[1], url: t[4] };
+}
+
+/** Pushes to every device of a player (removing the ones that are gone). */
+export async function pushTo(uid: string, make: (fr: boolean) => { title: string; body: string; url: string }) {
+  if (!pushReady()) return;
+  const subs = (await redis<string[]>(["SMEMBERS", `push:${uid}`])) ?? [];
+  await Promise.all(
+    subs.map(async (raw) => {
+      const s = JSON.parse(raw) as PushSub & { lang?: string };
+      const r = await sendPush(s, make(s.lang === "fr"));
+      if (r === "gone") await redis(["SREM", `push:${uid}`, raw]);
+    }),
+  );
 }

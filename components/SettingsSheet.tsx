@@ -1,5 +1,8 @@
 "use client";
 
+import { APP_VERSION } from "../lib/changelog";
+import { push, usePush } from "../lib/push";
+import { useEdgeSwipe } from "../lib/swipe";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { audio, useAudioSettings } from "../lib/audio";
@@ -272,6 +275,7 @@ function SettingsPane({ onTour, onClose }: { onTour: () => void; onClose: () => 
   const [nameMsg, setNameMsg] = useState("");
   const [reset, setReset] = useState("");
   const [stats, setStats] = useState(true);
+  const pushState = usePush();
   useEffect(() => {
     try {
       setStats(localStorage.getItem(NO_STATS_KEY) !== "1");
@@ -410,8 +414,27 @@ function SettingsPane({ onTour, onClose }: { onTour: () => void; onClose: () => 
           >
             <Switch on={stats} onClick={toggleStats} label={lang === "fr" ? "Statistiques de visite" : "Visit stats"} />
           </Row>
+          {pushState.supported && (
+            <Row
+              title={lang === "fr" ? "Notifications" : "Notifications"}
+              sub={
+                pushState.state === "denied"
+                  ? lang === "fr"
+                    ? "Bloquées dans les réglages de ton appareil"
+                    : "Blocked in your device settings"
+                  : lang === "fr"
+                    ? "Cadeaux, duels et bonus, même appli fermée"
+                    : "Gifts, duels and bonuses, even with the app closed"
+              }
+            >
+              <Switch on={pushState.state === "on"} onClick={() => void (pushState.state === "on" ? push.disable() : push.enable())} label="Notifications" />
+            </Row>
+          )}
         </div>
-        <a href={FEEDBACK_HREF} className="pr-btn is-sm mt-3 w-full" translate="no">
+        <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("royal-ace:whats-new"))} className="pr-btn is-ghost is-sm mt-3 w-full" translate="no">
+          {lang === "fr" ? `✦ Nouveautés · version ${APP_VERSION}` : `✦ What's new · version ${APP_VERSION}`}
+        </button>
+        <a href={FEEDBACK_HREF} className="pr-btn is-sm mt-2 w-full" translate="no">
           {lang === "fr" ? "✉ Donner mon avis · signaler un bug" : "✉ Send feedback · report a bug"}
         </a>
         <nav className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px]" translate="no">
@@ -480,6 +503,7 @@ function SettingsPane({ onTour, onClose }: { onTour: () => void; onClose: () => 
 
 /** Full-screen page (settings, shop): its own header with a back key. */
 function FullPage({ title, onClose, right, children }: { title: string; onClose: () => void; right?: ReactNode; children: ReactNode }) {
+  useEdgeSwipe(onClose);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
