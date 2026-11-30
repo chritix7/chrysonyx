@@ -1,5 +1,6 @@
 "use client";
 import { useDuel } from "../lib/duel";
+import { machineOfDay, setCurrentMachine } from "../lib/live";
 import { friends } from "../lib/friends";
 import { useLang } from "../lib/i18n";
 
@@ -226,6 +227,9 @@ export default function Slots({
   // A duel locks its machine (and its bet, in the engine).
   const skinIds = dl.active ? openIds.filter((id) => id === dl.active!.machine) : openIds;
   const [duelMsg, setDuelMsg] = useState("");
+  useEffect(() => setCurrentMachine(skinId), [skinId]);
+  const [dayMachine, setDayMachine] = useState("");
+  useEffect(() => setDayMachine(machineOfDay()), []);
   useEffect(() => {
     if (dl.active && dl.active.machine !== skinId && (openIds as string[]).includes(dl.active.machine)) setSkinId(dl.active.machine as SkinId);
   }, [dl.active, skinId, openIds]);
@@ -829,7 +833,10 @@ useEffect(() => {
                       <Glyph sym="wild" skin={k} className="h-9 w-9" />
                     </span>
                     <span className="min-w-0 flex-1 text-left">
-                      <span className="machine-pick__name">{k.title}</span>
+                      <span className="machine-pick__name">
+                        {k.title}
+                        {id === dayMachine && <span className="machine-pick__day"> ★ XP ×2</span>}
+                      </span>
                       <span className="machine-pick__tag">{MACHINE_LINE[id]}</span>
                     </span>
                     {skinId === id && <span className="machine-pick__on">✓</span>}

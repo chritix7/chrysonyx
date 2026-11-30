@@ -31,6 +31,7 @@ import { GrowingValue, SUIT, useLivePools } from "./JackpotBar";
 import { JACKPOTS, sanitizePools, type JackpotTier, type Pools } from "../lib/jackpot";
 import { BET_LEVELS } from "../lib/slots";
 import { useOpenSkins } from "../lib/skins";
+import { machineOfDay } from "../lib/live";
 import { DAY_XP_MULT, gameOfDay } from "../lib/gameOfDay";
 
 export type LobbyGame = "blackjack" | "slots" | "roulette" | "poker" | "craps" | "penalty" | "sports";
@@ -332,6 +333,8 @@ const LOBBY_MACHINES: [string, string][] = [
 ];
 function GameCard({ g, i, onOpen, onPlay, badge, compact, day, fav, onFav, onMachine }: { g: Info; i: number; onOpen: () => void; onPlay: () => void; badge: Badge; compact: boolean; day: boolean; fav: boolean; onFav: () => void; onMachine?: (id: string) => void }) {
   const openIds = useOpenSkins();
+  const [dayMachine, setDayMachine] = useState("");
+  useEffect(() => setDayMachine(machineOfDay()), []);
   return (
     <article className={`lb-card ${g.soon ? "is-soon" : ""} ${g.id === "sports" ? "is-wide" : ""} ${day ? "is-day" : ""}`} style={{ "--i": i } as CSSProperties}>
       <button type="button" onClick={onOpen} className="lb-card__hit" aria-label={`${g.name} — details`} />
@@ -345,7 +348,7 @@ function GameCard({ g, i, onOpen, onPlay, badge, compact, day, fav, onFav, onMac
         {g.id === "slots" && onMachine && (
           <span className="lb-machines" role="group" aria-label="Machines">
             {LOBBY_MACHINES.filter(([id]) => (openIds as string[]).includes(id)).map(([id, label]) => (
-              <button key={id} type="button" onClick={() => onMachine(id)} className={`lb-machine is-${id}`} translate="no">
+              <button key={id} type="button" onClick={() => onMachine(id)} className={`lb-machine is-${id} ${id === dayMachine ? "is-day" : ""}`} translate="no" title={id === dayMachine ? "Machine of the day · XP ×2" : undefined}>
                 {label}
               </button>
             ))}

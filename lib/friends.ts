@@ -57,6 +57,17 @@ async function call<T>(url: string, body?: Record<string, unknown>): Promise<T> 
   return d;
 }
 
+/** What this player is doing ("slots:classic" names the machine). */
+function gameNow() {
+  const g = location.hash.slice(1) || "lobby";
+  if (g !== "slots") return g;
+  try {
+    return `slots:${localStorage.getItem("royalace:skin") || "miami"}`;
+  } catch {
+    return g;
+  }
+}
+
 /** This player's public card: what friends see. */
 async function sendPub() {
   if (!cloud.get().linked) return;
@@ -71,7 +82,7 @@ async function sendPub() {
     since: c.since,
     rounds: c.allRounds,
     biggest: c.biggest?.amount ?? 0,
-    game: document.visibilityState === "visible" ? (location.hash.slice(1) || "lobby") : "",
+    game: document.visibilityState === "visible" ? gameNow() : "",
   };
   try {
     await call("/api/friends", { op: "pub", pub });
@@ -103,6 +114,7 @@ export const friends = {
     window.setInterval(() => document.visibilityState === "visible" && cloud.get().linked && void friends.refresh(), 2 * 60_000);
     window.setInterval(() => document.visibilityState === "visible" && void sendPub(), 4 * 60_000);
     window.addEventListener("hashchange", () => void sendPub());
+    window.addEventListener("royal-ace:slots-machine", () => window.setTimeout(() => void sendPub(), 500));
   },
   async refresh() {
     if (!cloud.get().linked) return set({ loaded: true, error: "signed-out" });

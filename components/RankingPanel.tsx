@@ -1,5 +1,6 @@
 "use client";
 
+import Skel from "./Skel";
 import { useEffect, useState } from "react";
 import { STAKE_CAP } from "../lib/board";
 import { useCloud } from "../lib/cloud";
@@ -87,7 +88,7 @@ export default function RankingPanel({ onJoin }: { onJoin?: () => void }) {
       )}
 
       {b.loading && !b.loaded ? (
-        <p className="py-6 text-center text-[12px] text-white/40">{fr ? "Chargement…" : "Loading…"}</p>
+        <Skel rows={5} />
       ) : b.error ? (
         <p className="py-6 text-center text-[12px] text-white/40">{fr ? "Classement indisponible pour le moment." : "Ranking unavailable right now."}</p>
       ) : b.rows.length === 0 ? (

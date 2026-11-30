@@ -1,5 +1,6 @@
 "use client";
 
+import Skel from "./Skel";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { DUEL_BETS, DUEL_PRIZE_MULT, DUEL_SPINS, GIFT_AMOUNT } from "../lib/duelRules";
@@ -25,6 +26,15 @@ const GAME: Record<string, [string, string]> = {
   penalty: ["at Penalty", "au Penalty"],
   sports: ["at the Sportsbook", "aux paris sportifs"],
 };
+/** "at Royal Bells" / "au Royal Bells", "at Blackjack"… */
+function doing(game: string, fr: boolean) {
+  if (game.startsWith("slots:")) {
+    const t = SKINS[game.slice(6) as SkinId]?.title;
+    if (t) return fr ? `joue à ${t}` : `playing ${t}`;
+  }
+  const g = GAME[game];
+  return g ? (fr ? `en ligne ${g[1]}` : `online ${g[0]}`) : fr ? "en ligne" : "online";
+}
 const ERR: Record<string, [string, string]> = {
   "not-found": ["No player with that nickname", "Aucun joueur avec ce pseudo"],
   self: ["That's you!", "C'est toi !"],
@@ -173,7 +183,7 @@ export default function FriendsPanel({ onJoin }: { onJoin?: () => void }) {
           {fr ? "Amis" : "Friends"} · {f.friends.length}
         </p>
         {f.loading && !f.loaded ? (
-          <p className="py-4 text-center text-[12px] text-white/40">{fr ? "Chargement…" : "Loading…"}</p>
+          <Skel rows={3} />
         ) : f.friends.length === 0 ? (
           <p className="py-4 text-center text-[12px] text-white/45">{fr ? "Pas encore d'amis : ajoute-les avec leur pseudo." : "No friends yet: add them by nickname."}</p>
         ) : (
@@ -191,7 +201,7 @@ export default function FriendsPanel({ onJoin }: { onJoin?: () => void }) {
                       {x.founder && <span className="rk-founder ml-1.5">✦</span>}
                     </span>
                     <span className="block truncate text-[10px] font-medium text-white/45">
-                      {x.online ? (fr ? `En ligne ${GAME[x.game]?.[1] ?? ""}` : `Online ${GAME[x.game]?.[0] ?? ""}`) : fr ? `Niveau ${x.level}` : `Level ${x.level}`}
+                      {x.online ? <span className="text-emerald-300/90">{doing(x.game, fr)}</span> : fr ? `Niveau ${x.level}` : `Level ${x.level}`}
                       {x.week !== null && ` · ${signed(x.week)}`}
                     </span>
                   </span>
@@ -400,7 +410,7 @@ export function PlayerCard({ id, onClose, onChallenge }: { id: string; onClose: 
           </button>
         </span>
         {!c ? (
-          <p className="py-10 text-center text-[12px] text-white/45">{err ? (fr ? "Profil introuvable." : "Profile not found.") : fr ? "Chargement…" : "Loading…"}</p>
+          err ? <p className="py-10 text-center text-[12px] text-white/45">{fr ? "Profil introuvable." : "Profile not found."}</p> : <Skel rows={3} card />
         ) : (
           <>
             <div className={`vip-card ${finish}`}>
@@ -422,7 +432,7 @@ export function PlayerCard({ id, onClose, onChallenge }: { id: string; onClose: 
               </div>
               <div className="flex items-end justify-between">
                 <span className="vip-card__meta">
-                  {c.online ? (<><span className="text-emerald-400">● </span>{fr ? `En ligne ${GAME[c.pub.game ?? ""]?.[1] ?? ""}` : `Online ${GAME[c.pub.game ?? ""]?.[0] ?? ""}`}</>) : c.pub.since ? (fr ? `Membre depuis ${c.pub.since}` : `Member since ${c.pub.since}`) : ""}
+                  {c.online ? (<><span className="text-emerald-400">● </span>{doing(c.pub.game ?? "", fr)}</>) : c.pub.since ? (fr ? `Membre depuis ${c.pub.since}` : `Member since ${c.pub.since}`) : ""}
                 </span>
                 <span className="vip-card__rank inline-flex items-center gap-1">
                   {c.cups > 0 && (

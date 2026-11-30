@@ -48,6 +48,8 @@ import WhatsNew from "../components/WhatsNew";
 import { push } from "../lib/push";
 import { season } from "../lib/season";
 import { referral } from "../lib/referral";
+import { live } from "../lib/live";
+import LiveBar from "../components/LiveBar";
 import { useEdgeSwipe } from "../lib/swipe";
 import HotkeysOverlay from "../components/HotkeysOverlay";
 import { useBalanceFlash } from "../hooks/useBalanceFlash";
@@ -281,6 +283,7 @@ export default function Home() {
     void push.start();
     season.start();
     referral.start();
+    live.start();
     // Play time: counted while the page is visible and used in the last 2 minutes.
     let lastInput = Date.now();
     const onInput = () => (lastInput = Date.now());
@@ -423,7 +426,10 @@ export default function Home() {
       <section className="mx-auto max-w-screen-2xl px-4 pb-3 pt-2 sm:px-8 sm:pt-3 lg:pb-2.5">
         <div className="mb-2 flex min-w-0 items-center gap-2 sm:mb-3 sm:gap-3 lg:gap-2">
   {inLobby ? (
-    <p className="lb-title min-w-0 flex-1 truncate">Choose your game</p>
+    <>
+      <p className="lb-title min-w-0 truncate max-lg:hidden">Choose your game</p>
+      <LiveBar />
+    </>
   ) : (
     <>
       <button

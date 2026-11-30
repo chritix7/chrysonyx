@@ -1,9 +1,25 @@
 /** The app's version and what changed: shown once after each update. */
-export const APP_VERSION = "1.6.0";
+export const APP_VERSION = "1.7.0";
 
 export type Release = { v: string; date: string; en: string[]; fr: string[] };
 
 export const CHANGELOG: Release[] = [
+  {
+    v: "1.7.0",
+    date: "2026-11-30",
+    en: [
+      "See how many players are online right now",
+      "Weekend happy hour: XP ×2 every Friday, Saturday and Sunday from 8 to 10 pm",
+      "Machine of the day: XP ×2 on one slot machine, a new one every day",
+      "Friends show which machine they are playing",
+    ],
+    fr: [
+      "Vois combien de joueurs sont en ligne en ce moment",
+      "Happy hour du week-end : XP ×2 chaque vendredi, samedi et dimanche de 20 h à 22 h",
+      "Machine du jour : XP ×2 sur une machine à sous, une nouvelle chaque jour",
+      "Tes amis affichent la machine sur laquelle ils jouent",
+    ],
+  },
   {
     v: "1.6.0",
     date: "2026-11-30",
