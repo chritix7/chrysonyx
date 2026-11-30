@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { H, HELP_LINE, LegalDoc } from "../../components/LegalDoc";
 
-export const metadata: Metadata = { title: "Legal notice" };
+export const metadata: Metadata = { title: "Legal notice · Mentions légales", alternates: { canonical: "/mentions-legales" } };
 
 export default function Page() {
   return (

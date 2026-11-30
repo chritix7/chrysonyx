@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { H, LegalDoc } from "../../components/LegalDoc";
 
-export const metadata: Metadata = { title: "Privacy policy" };
+export const metadata: Metadata = { title: "Privacy policy · Politique de confidentialité", alternates: { canonical: "/confidentialite" } };
 
 export default function Page() {
   return (
@@ -67,8 +67,11 @@ export default function Page() {
               your Google Account (myaccount.google.com/permissions), or write to us to have everything deleted.
             </p>
             <p>
-              Chrysonyx&apos;s use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy,
-              including the Limited Use requirements.
+              Chrysonyx&apos;s use and transfer of information received from Google APIs adheres to the{" "}
+              <a href="https://developers.google.com/terms/api-services-user-data-policy" className="text-[#e5c779] underline">
+                Google API Services User Data Policy
+              </a>
+              , including the Limited Use requirements.
             </p>
           </section>
           <section>
