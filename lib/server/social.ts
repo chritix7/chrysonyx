@@ -61,6 +61,7 @@ export function pushText(kind: string, text: string, fr: boolean): { title: stri
     duel: ["Duel! ⚔️", `${text} challenges you`, "Duel ! ⚔️", `${text} te défie`, "/#friends"],
     "duel-done": ["Duel over 🏁", `See who won against ${text}`, "Duel terminé 🏁", `Regarde qui a gagné contre ${text}`, "/#friends"],
     trophy: ["New trophy 🏆", `Top ${text} last week: claim your prize`, "Nouveau trophée 🏆", `Top ${text} la semaine dernière : récupère ta prime`, "/#rank"],
+    referral: ["Referral bonus 🎉", `${text} joined with your link: ◈ 50,000 for you`, "Parrainage 🎉", `${text} a rejoint avec ton lien : ◈ 50 000 pour toi`, "/#friends"],
     bonus: ["Your bonus is ready 💰", "Your daily chips are waiting at Chrysonyx", "Ton bonus est prêt 💰", "Tes jetons du jour t'attendent sur Chrysonyx", "/"],
   };
   const t = L[kind] ?? ["Chrysonyx", text, "Chrysonyx", text, "/"];

@@ -698,7 +698,7 @@ useEffect(() => {
       <section className={`${phoneScreen || eco ? "m-lite" : ""} overflow-clip border border-white/10 bg-[#101713] shadow-2xl ${focus ? "rounded-none border-0" : "rounded-3xl"} max-lg:flex max-lg:flex-col lg:flex lg:min-h-0 lg:flex-col`}>
         <div
           className={`relative isolate ${skin.stage} flex min-h-[calc(100dvh-var(--slots-top-m))] flex-col px-2 pt-3 sm:px-8 sm:pt-5 lg:min-h-0 lg:flex-1 lg:px-6 lg:pb-0 lg:pt-5 ${focus ? "max-lg:flex-1" : ""}`}
-          style={focus ? { paddingTop: "max(3.5rem, calc(env(safe-area-inset-top) + 3.25rem))" } : undefined}
+          style={focus ? { paddingTop: "max(3.1rem, calc(env(safe-area-inset-top) + 2.6rem))" } : undefined}
           data-focus={focus ? "" : undefined}
         >
           {/* Phones: the plain room colour only (no animated room behind the machine) */}
@@ -1262,7 +1262,7 @@ useEffect(() => {
               <div
                 ref={mobileDeckRef}
                 className={`deck sticky bottom-0 z-40 -mx-2 mt-auto px-2.5 sm:-mx-8 sm:px-8 lg:hidden ${focus ? "pt-5" : "pt-3.5"}`}
-                style={{ paddingBottom: "max(env(safe-area-inset-bottom), 0.6rem)" }}
+                style={{ paddingBottom: focus ? "calc(env(safe-area-inset-bottom) + 0.75rem)" : "max(env(safe-area-inset-bottom), 0.6rem)" }}
               >
                 <span aria-hidden="true" className="deck-chevron !w-[150px]" />
                 {/* Displays: credit · bet · win */}

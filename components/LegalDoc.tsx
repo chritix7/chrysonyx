@@ -15,7 +15,7 @@ export const HELP_LINE = { name: "Joueurs Info Service", phone: "09 74 75 13 13"
 
 export function LegalDoc({ title, titleFr, updated, en, fr }: { title: string; titleFr: string; updated: string; en: ReactNode; fr: ReactNode }) {
   return (
-    <main translate="no" lang="en" className="legal mx-auto w-full max-w-3xl flex-1 px-5 py-10 text-[15px] leading-7 text-white/80 sm:px-8">
+    <main translate="no" lang="en" className="legal mx-auto w-full max-w-3xl flex-1 px-5 py-10 text-[15px] leading-7 text-white/80 sm:px-8" style={{ paddingTop: "max(2.5rem, calc(env(safe-area-inset-top) + 1rem))", paddingBottom: "max(2.5rem, calc(env(safe-area-inset-bottom) + 1.5rem))" }}>
       <a href="/" className="text-sm font-semibold text-[#e5c779] hover:underline">
         ← Chrysonyx
       </a>

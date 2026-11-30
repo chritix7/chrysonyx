@@ -1367,4 +1367,9 @@ export const FR: Record<string, string> = {
 "· member since": "· membre depuis",
 "this week": "cette semaine",
 "Money figures count from": "Les montants comptent depuis le",
+"Snowflake": "Flocon",
+"Season pass · Winter, tier 10": "Passe de saison · Hiver, palier 10",
+"Season pass · Winter, tier 20": "Passe de saison · Hiver, palier 20",
+"Season pass · Winter, tier 30": "Passe de saison · Hiver, palier 30",
+"Winter Champion": "Champion d'Hiver",
 };

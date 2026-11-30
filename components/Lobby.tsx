@@ -5,6 +5,9 @@ import { LegalFooter } from "./LegalDoc";
 import ProfileSheet from "./ProfileSheet";
 import type { NavView } from "../lib/nav";
 import AdventSheet from "./AdventSheet";
+import StreakSheet from "./StreakSheet";
+import SeasonSheet from "./SeasonSheet";
+import { SEASON_TIERS, seasonOf, tierOf, useSeason } from "../lib/season";
 import { adventStatus, isWinter, useAdvent } from "../lib/advent";
 import { careerStore, useCareer } from "../lib/career";
 import { board, useBoard } from "../lib/leaderboard";
@@ -541,18 +544,33 @@ export default function Lobby({
   }, [flash]);
 
   const title = useTitle();
-  const claimBonus = () => {
-    const got = dailyStore.claim();
-    if (got) setFlash(`Daily bonus · +◈ ${fmt(got)}`);
-  };
-  // The notification centre can claim it.
+  // The daily bonus is the 7-day streak sheet (it also opens by itself once a day).
+  const [streakOpen, setStreakOpen] = useState(false);
+  const [seasonOpen, setSeasonOpen] = useState(false);
+  const seasonState = useSeason();
+  const seasonTier = tierOf(seasonState.points);
+  const seasonReady = Array.from({ length: seasonTier }, (_, i) => i + 1).filter((t) => !seasonState.claimed.includes(t)).length;
+  const seasonName = seasonOf(dayKey || undefined);
+  const claimBonus = () => setStreakOpen(true);
   useEffect(() => {
-    const on = () => {
-      const got = dailyStore.claim();
-      if (got) setFlash(`Daily bonus · +◈ ${fmt(got)}`);
-    };
+    const on = () => setStreakOpen(true);
     window.addEventListener("royal-ace:claim-bonus", on);
-    return () => window.removeEventListener("royal-ace:claim-bonus", on);
+    let t = 0;
+    try {
+      dailyStore.hydrate();
+      profileStore.hydrate();
+      const day = today();
+      const tourDone = localStorage.getItem("royalace:welcome-tour") === "done";
+      const shown = sessionStorage.getItem("chrysonyx:streak-shown") === day;
+      if (tourDone && !shown && profileStore.get().asked && dailyStatus(dailyStore.get(), day).canClaim) {
+        sessionStorage.setItem("chrysonyx:streak-shown", day);
+        t = window.setTimeout(() => setStreakOpen(true), 700);
+      }
+    } catch {}
+    return () => {
+      window.removeEventListener("royal-ace:claim-bonus", on);
+      window.clearTimeout(t);
+    };
   }, []);
 
   const nameBlock = (
@@ -647,14 +665,14 @@ export default function Lobby({
 
   const summary = (
     <section className="lb-summary">
-      <button type="button" onClick={onOpenChallenges} className="lb-tile">
-        <span className="lb-tile__k">{desktop ? "Daily challenges" : "Challenges"}</span>
-        <span className="lb-tile__v">
-          {done}/{views.length}
-          {toClaim > 0 && <em> · {toClaim} to claim</em>}
+      {/* The season pass (the challenges stay one tap away in the top bar). */}
+      <button type="button" onClick={() => setSeasonOpen(true)} className={`lb-tile is-season ${seasonReady ? "is-ready" : ""}`}>
+        <span className="lb-tile__k" translate="no">{desktop ? (fr ? `Saison ${seasonName.fr}` : `${seasonName.en} season`) : fr ? "Saison" : "Season"}</span>
+        <span className="lb-tile__v" translate="no">
+          {seasonReady ? <em>{fr ? `${seasonReady} à récupérer` : `${seasonReady} to claim`}</em> : fr ? `Palier ${seasonTier}` : `Tier ${seasonTier}`}
         </span>
         <span className="lb-bar">
-          <span style={{ width: `${views.length ? (done / views.length) * 100 : 0}%` }} />
+          <span style={{ width: `${(seasonTier / SEASON_TIERS) * 100}%` }} />
         </span>
       </button>
       {!desktop && adventTile ? adventTile : (
@@ -752,6 +770,8 @@ export default function Lobby({
         />
       )}
       {adventOpen && <AdventSheet onClose={() => setAdventOpen(false)} />}
+      {streakOpen && <StreakSheet onClose={() => setStreakOpen(false)} />}
+      {seasonOpen && <SeasonSheet onClose={() => setSeasonOpen(false)} />}
       {profileTab && <ProfileSheet tab={profileTab} onClose={() => setProfileTab(null)} />}
     </div>
   );

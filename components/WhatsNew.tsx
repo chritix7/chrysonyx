@@ -26,8 +26,13 @@ export default function WhatsNew() {
     // A brand-new player (or one still on the welcome tour) gets the welcome, not a list of changes.
     const first = !tourDone || !profile.createdAt || Date.now() - profile.createdAt < 10 * 60_000;
     if (!shouldShowWhatsNew(first)) return;
-    const t = window.setTimeout(() => setOpen(true), 1200);
-    return () => window.clearTimeout(t);
+    // After the daily streak, if it popped up first.
+    const t = window.setInterval(() => {
+      if (document.querySelector("[data-streak-sheet]")) return;
+      window.clearInterval(t);
+      setOpen(true);
+    }, 1200);
+    return () => window.clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile.asked]);
   if (!open || typeof document === "undefined") return null;

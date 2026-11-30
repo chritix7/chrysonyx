@@ -7,6 +7,7 @@ import {
   dailyStatus,
   dailyStore,
   dailyReward,
+  cycleDay,
   nextVipTier,
   useDaily,
   vipTierForLevel,
@@ -167,7 +168,7 @@ export default function RewardsPanel({ open, onClose }: Props) {
                   Daily bonus
                 </p>
                 <p className="mt-1 text-[11px] text-white/55">
-                  {`Day ${Math.min(status.streakDay, DAILY_MAX_DAYS)} of ${DAILY_MAX_DAYS} · Reward: ◈ ${status.reward}`}
+                  {`Day ${cycleDay(status.canClaim ? status.streakDay : daily.streak)} of ${DAILY_MAX_DAYS} · Reward: ◈ ${status.reward.toLocaleString("en-US")}`}
                 </p>
               </div>
               <button
@@ -176,18 +177,16 @@ export default function RewardsPanel({ open, onClose }: Props) {
                 disabled={!status.canClaim}
                 className={status.canClaim ? primary : ghost}
               >
-                {status.canClaim ? `Claim · ◈ ${status.reward}` : "Claimed"}
+                {status.canClaim ? `Claim · ◈ ${status.reward.toLocaleString("en-US")}` : "Claimed"}
               </button>
             </div>
 
             <div className="mt-3 grid grid-cols-7 gap-1.5">
               {Array.from({ length: DAILY_MAX_DAYS }, (_, index) => {
                 const day = index + 1;
-                const reached =
-                  status.streakDay > day ||
-                  (!status.canClaim && status.streakDay >= day);
-                const current =
-                  status.canClaim && status.streakDay === day;
+                const cd = cycleDay(status.canClaim ? status.streakDay : daily.streak);
+                const reached = cd > day || (!status.canClaim && cd >= day);
+                const current = status.canClaim && cd === day;
                 return (
                   <div
                     key={day}
@@ -203,7 +202,7 @@ export default function RewardsPanel({ open, onClose }: Props) {
                       D{day}
                     </p>
                     <p className="mt-0.5 text-[10px] font-black tabular-nums">
-                      {dailyReward(day) + vipTier.dailyBonus}
+                      {(dailyReward(day) + vipTier.dailyBonus).toLocaleString("en-US")}
                     </p>
                   </div>
                 );

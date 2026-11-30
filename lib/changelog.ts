@@ -1,9 +1,25 @@
 /** The app's version and what changed: shown once after each update. */
-export const APP_VERSION = "1.5.0";
+export const APP_VERSION = "1.6.0";
 
 export type Release = { v: string; date: string; en: string[]; fr: string[] };
 
 export const CHANGELOG: Release[] = [
+  {
+    v: "1.6.0",
+    date: "2026-11-30",
+    en: [
+      "7-day login streak: a bigger bonus every day, a chest with a mystery item on day 7",
+      "Winter season pass: 30 free tiers and exclusive rewards",
+      "Invite a friend: you both get ◈ 50,000",
+      "iPhone: nothing hides under the camera bar or the home bar any more",
+    ],
+    fr: [
+      "Série de connexion sur 7 jours : un bonus qui grandit chaque jour, un coffre avec un objet mystère au jour 7",
+      "Passe de saison Hiver : 30 paliers gratuits et des récompenses exclusives",
+      "Invite un ami : vous gagnez ◈ 50 000 chacun",
+      "iPhone : plus rien ne passe sous la barre de l'appareil photo ni sous la barre de balayage",
+    ],
+  },
   {
     v: "1.5.0",
     date: "2026-11-30",

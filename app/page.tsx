@@ -46,6 +46,8 @@ import AppTabBar from "../components/AppTabBar";
 import { InboxBell } from "../components/Inbox";
 import WhatsNew from "../components/WhatsNew";
 import { push } from "../lib/push";
+import { season } from "../lib/season";
+import { referral } from "../lib/referral";
 import { useEdgeSwipe } from "../lib/swipe";
 import HotkeysOverlay from "../components/HotkeysOverlay";
 import { useBalanceFlash } from "../hooks/useBalanceFlash";
@@ -277,6 +279,8 @@ export default function Home() {
     nick.start();
     friends.start();
     void push.start();
+    season.start();
+    referral.start();
     // Play time: counted while the page is visible and used in the last 2 minutes.
     let lastInput = Date.now();
     const onInput = () => (lastInput = Date.now());

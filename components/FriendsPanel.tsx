@@ -10,6 +10,7 @@ import { useLang } from "../lib/i18n";
 import { itemOf } from "../lib/shop";
 import { SKINS, useOpenSkins, type SkinId } from "../lib/skins";
 import { AvatarBadge } from "./Avatar";
+import { referral, useReferral, REF_ROUNDS } from "../lib/referral";
 import { Cup } from "./RankingPanel";
 
 const fmt = (n: number) => Math.floor(n).toLocaleString("en-US");
@@ -53,7 +54,10 @@ export default function FriendsPanel({ onJoin }: { onJoin?: () => void }) {
   const [card, setCard] = useState<string | null>(null);
   const [challenge, setChallenge] = useState<Friend | null>(null);
   useEffect(() => {
-    if (linked) void friends.refresh();
+    if (linked) {
+      void friends.refresh();
+      void referral.refresh();
+    }
   }, [linked]);
 
   if (!linked)
@@ -111,6 +115,8 @@ export default function FriendsPanel({ onJoin }: { onJoin?: () => void }) {
         </form>
         {msg && <p className={`mt-1 text-[11px] ${msg.ok ? "text-emerald-300" : "text-red-300"}`}>{msg.t}</p>}
       </div>
+
+      <InviteCard fr={fr} />
 
       {/* Gifts waiting */}
       {f.gifts.length > 0 && (
@@ -493,5 +499,44 @@ export function PlayerCard({ id, onClose, onChallenge }: { id: string; onClose: 
       </div>
     </div>,
     document.body,
+  );
+}
+
+/** Invite a friend: both get the house prize once they've played a little. */
+function InviteCard({ fr }: { fr: boolean }) {
+  const r = useReferral();
+  const [note, setNote] = useState("");
+  return (
+    <div className="fr-invite">
+      <div className="flex items-center gap-3">
+        <span className="text-[26px]" aria-hidden="true">
+          🤝
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-[14px] font-bold text-[#f5d778]">{fr ? `Invite un ami · ◈ ${fmt(r.reward)} chacun` : `Invite a friend · ◈ ${fmt(r.reward)} each`}</p>
+          <p className="text-[10.5px] leading-snug text-white/55">
+            {fr ? `Dès qu'il se connecte et joue ${REF_ROUNDS} manches avec ton lien.` : `As soon as they sign in and play ${REF_ROUNDS} rounds from your link.`}
+            {r.count > 0 && (fr ? ` · ${r.count} ami${r.count > 1 ? "s" : ""} parrainé${r.count > 1 ? "s" : ""}` : ` · ${r.count} friend${r.count > 1 ? "s" : ""} invited`)}
+          </p>
+        </div>
+      </div>
+      <div className="mt-2 flex gap-2">
+        <button
+          type="button"
+          className="rk-admin__btn flex-1 !py-2"
+          onClick={() =>
+            void referral.share(fr).then((x) => setNote(x === "copied" ? (fr ? "Lien copié ✓" : "Link copied ✓") : x === "failed" ? referral.link() : ""))
+          }
+        >
+          {fr ? "Partager mon lien" : "Share my link"}
+        </button>
+        {r.prize > 0 && (
+          <button type="button" className="rk-admin__btn !py-2" onClick={() => void referral.claim()}>
+            ◈ {fmt(r.prize)}
+          </button>
+        )}
+      </div>
+      {note && <p className="mt-1 break-all text-center text-[10.5px] text-white/55">{note}</p>}
+    </div>
   );
 }

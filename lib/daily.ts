@@ -2,11 +2,18 @@ import { useSyncExternalStore } from "react";
 import { isNextDay, today } from "./clock";
 import { wallet } from "./wallet";
 import { progressionStore } from "./progression";
+import { shop, type ShopItem } from "./shop";
+import { DAILY_POINTS, season } from "./season";
 
-/** Bonus quotidien : 5 000 le premier jour, +2 500 par jour consécutif, jusqu'à 20 000 le 7e jour. */
+/**
+ * Daily bonus: a 7-day login streak. 5,000 on day 1, +2,500 each day in a
+ * row, and on day 7 the big chest (50,000 and a mystery shop item). Miss a
+ * day and the streak starts again at day 1; after day 7 a new week begins.
+ */
 export const DAILY_BASE = 5000;
 export const DAILY_STEP = 2500;
 export const DAILY_MAX_DAYS = 7;
+export const DAILY_CHEST = 50_000;
 export type VipTier = {
   id: string;
   label: string;
@@ -35,8 +42,13 @@ export function nextVipTier(level: number): VipTier | null {
 export type DailyState = { lastClaim: string | null; streak: number };
 const EMPTY: DailyState = { lastClaim: null, streak: 0 };
 
-/** Récompense du Nième jour de la série (plafonnée au 7e). */
-export const dailyReward = (streakDay: number) => DAILY_BASE + DAILY_STEP * (Math.min(Math.max(streakDay, 1), DAILY_MAX_DAYS) - 1);
+/** Day of the current week of the streak (1 to 7). */
+export const cycleDay = (streakDay: number) => ((Math.max(streakDay, 1) - 1) % DAILY_MAX_DAYS) + 1;
+/** Chips for a day of the streak (day 7: the chest). */
+export const dailyReward = (streakDay: number) => {
+  const d = cycleDay(streakDay);
+  return d === DAILY_MAX_DAYS ? DAILY_CHEST : DAILY_BASE + DAILY_STEP * (d - 1);
+};
 
 /** Peut-on réclamer aujourd'hui, et quel jour de la série serait-ce ? */
 export function dailyStatus(
@@ -65,6 +77,7 @@ export function dailyStatus(
 const KEY = "royalace:daily";
 let state: DailyState = EMPTY;
 let hydrated = false;
+let lastChestItem: ShopItem | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 const persist = () => {
@@ -107,9 +120,14 @@ export const dailyStore = {
   state = { lastClaim: day, streak: st.streakDay };
   persist();
   wallet.add(st.reward);
+  // Day 7: the chest also holds a shop item you don't have yet.
+  lastChestItem = cycleDay(st.streakDay) === DAILY_MAX_DAYS ? shop.freeChest() : null;
+  season.add(DAILY_POINTS);
   emit();
   return st.reward;
 },
+  /** The item found in the day-7 chest just claimed (null otherwise). */
+  lastChest: () => lastChestItem,
   /** Pour les tests. */
   _reset() {
     state = EMPTY;

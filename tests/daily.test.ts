@@ -29,9 +29,10 @@ describe("days", () => {
 describe("daily bonus", () => {
   it("grows by 500 per day up to day 7, then stays flat", () => {
     expect(dailyReward(1)).toBe(DAILY_BASE);
-    expect(dailyReward(2)).toBe(1500);
-    expect(dailyReward(DAILY_MAX_DAYS)).toBe(4000);
-    expect(dailyReward(30)).toBe(4000);
+    expect(dailyReward(2)).toBe(7500);
+    expect(dailyReward(DAILY_MAX_DAYS)).toBe(50_000);
+    expect(dailyReward(8)).toBe(DAILY_BASE);
+    expect(dailyReward(14)).toBe(50_000);
     expect(dailyReward(0)).toBe(DAILY_BASE);
   });
   it("keeps the streak on consecutive days, restarts after a missed day, and blocks a second claim", () => {

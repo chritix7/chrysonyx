@@ -9,7 +9,7 @@ import { nav } from "../lib/nav";
 import { push, usePush } from "../lib/push";
 import { useSwipeDown } from "../lib/swipe";
 
-const ICON: Record<string, string> = { request: "👋", friend: "🤝", gift: "🎁", duel: "⚔️", "duel-done": "🏁", trophy: "🏆", bonus: "💰", advent: "🎄", prize: "🏆" };
+const ICON: Record<string, string> = { request: "👋", friend: "🤝", gift: "🎁", duel: "⚔️", "duel-done": "🏁", trophy: "🏆", referral: "🎉", bonus: "💰", advent: "🎄", prize: "🏆" };
 
 function line(kind: string, text: string, fr: boolean): string {
   const L: Record<string, [string, string]> = {
@@ -18,6 +18,7 @@ function line(kind: string, text: string, fr: boolean): string {
     gift: [`${text} sent you a gift`, `${text} t'a envoyé un cadeau`],
     duel: [`${text} challenges you to a duel`, `${text} te défie en duel`],
     "duel-done": [`Your duel with ${text} is over: see who won`, `Ton duel contre ${text} est fini : regarde qui a gagné`],
+    referral: [`${text} joined with your link: ◈ 50,000 for you`, `${text} a rejoint avec ton lien : ◈ 50 000 pour toi`],
     trophy: [`Top ${text} last week: a new trophy is yours`, `Top ${text} la semaine dernière : un nouveau trophée est à toi`],
     bonus: ["Your daily bonus is ready", "Ton bonus du jour est prêt"],
     advent: [`${text} advent door${text === "1" ? "" : "s"} to open`, `${text} porte${text === "1" ? "" : "s"} de l'Avent à ouvrir`],
