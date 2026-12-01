@@ -432,7 +432,7 @@ function SettingsPane({ onTour, onClose }: { onTour: () => void; onClose: () => 
           )}
         </div>
         <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("royal-ace:install"))} className="pr-btn is-sm mt-3 w-full" translate="no">
-          {lang === "fr" ? "📲 Installer l'appli sur l'écran d'accueil" : "📲 Install the app on your home screen"}
+          {lang === "fr" ? "📲 Installer l'appli" : "📲 Install the app"}
         </button>
         <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("royal-ace:whats-new"))} className="pr-btn is-ghost is-sm mt-3 w-full" translate="no">
           {lang === "fr" ? `✦ Nouveautés · version ${APP_VERSION}` : `✦ What's new · version ${APP_VERSION}`}

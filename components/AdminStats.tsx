@@ -30,7 +30,7 @@ export default function AdminStats({ fr }: { fr: boolean }) {
   }, []);
 
   if (err) return <p className="text-[10px] text-white/40">{fr ? "Statistiques indisponibles." : "Stats unavailable."}</p>;
-  if (!s) return <div className="st-skel" aria-hidden />;
+  if (!s) return <div className="ast-skel" aria-hidden />;
 
   const days = s.days;
   const last7 = days.slice(-7);
@@ -50,29 +50,29 @@ export default function AdminStats({ fr }: { fr: boolean }) {
   ];
 
   return (
-    <div className="st" translate="no">
-      <div className="st-grid">
+    <div className="ast" translate="no">
+      <div className="ast-grid">
         {tiles.map(([label, value, sub]) => (
-          <div key={label} className="st-tile">
-            <span className="st-tile__l">{label}</span>
-            <span className="st-tile__v">{value}</span>
-            {sub && <span className="st-tile__s">{sub}</span>}
+          <div key={label} className="ast-tile">
+            <span className="ast-tile__l">{label}</span>
+            <span className="ast-tile__v">{value}</span>
+            {sub && <span className="ast-tile__s">{sub}</span>}
           </div>
         ))}
       </div>
-      <div className="st-chart" role="img" aria-label={fr ? "Joueurs par jour, 14 jours" : "Players per day, 14 days"}>
+      <div className="ast-chart" role="img" aria-label={fr ? "Joueurs par jour, 14 jours" : "Players per day, 14 days"}>
         {days.map((d) => (
-          <div key={d.day} className="st-col" title={`${d.day} · ${d.players} (${d.fresh} ${fr ? "nouveaux" : "new"})`}>
-            <span className="st-n">{d.players || ""}</span>
-            <div className="st-bar" style={{ height: `${(d.players / top) * 100}%` }}>
-              <div className="st-bar__new" style={{ height: d.players ? `${(d.fresh / d.players) * 100}%` : 0 }} />
+          <div key={d.day} className="ast-col" title={`${d.day} · ${d.players} (${d.fresh} ${fr ? "nouveaux" : "new"})`}>
+            <span className="ast-n">{d.players || ""}</span>
+            <div className="ast-bar" style={{ height: `${(d.players / top) * 100}%` }}>
+              <div className="ast-bar__new" style={{ height: d.players ? `${(d.fresh / d.players) * 100}%` : 0 }} />
             </div>
-            <span className="st-d">{Number(d.day.slice(8))}</span>
+            <span className="ast-d">{Number(d.day.slice(8))}</span>
           </div>
         ))}
       </div>
-      <p className="st-legend">
-        <i className="st-dot" /> {fr ? "joueurs" : "players"} <i className="st-dot is-new" /> {fr ? "dont nouveaux" : "of which new"} ·{" "}
+      <p className="ast-legend">
+        <i className="ast-dot" /> {fr ? "joueurs" : "players"} <i className="ast-dot is-new" /> {fr ? "dont nouveaux" : "of which new"} ·{" "}
         {fr ? "anonyme, compté depuis le 30 nov." : "anonymous, counted since Nov 30"}
       </p>
     </div>
