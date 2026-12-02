@@ -4175,3 +4175,31 @@ html.reduce-motion .room-new::before, html.eco .room-new::before { animation: no
 .sc-cell.is-open { font-family: "DejaVu Sans", "Segoe UI Symbol", sans-serif; background: radial-gradient(circle at 50% 40%, #fffdf3, #f3dfb0); box-shadow: inset 0 0 0 1px rgba(168, 119, 31, 0.4), inset 0 2px 6px rgba(0, 0, 0, 0.15); }
 .qg-bets { padding-top: 0.6rem; margin-top: -0.25rem; }
 @media (max-width: 639px) { .bac-spot__n { font-size: 9.5px; letter-spacing: 0.02em; } .bac-spots { grid-template-columns: 0.85fr 1.05fr 0.95fr 1.05fr 0.85fr; gap: 0.25rem; } }
+
+/* ── Shop on computers too: previews in the lists stay still and only come alive under the mouse ── */
+.shop-item *, .shop-item *::before, .shop-item *::after, .lim-card *, .lim-card *::before, .lim-card *::after { animation-play-state: paused !important; }
+@media (hover: hover) and (pointer: fine) {
+  .shop-item:hover *, .shop-item:hover *::before, .shop-item:hover *::after, .lim-card:hover *, .lim-card:hover *::before, .lim-card:hover *::after { animation-play-state: running !important; }
+}
+/* Off-screen items are not drawn (all screen sizes). */
+.shop-item, .lim-card, .xb { content-visibility: auto; contain-intrinsic-size: auto 15rem; }
+.shop-item { contain: layout paint; }
+/* Still previews of the win showers: the pieces caught mid-air instead of waiting above the frame. */
+.shop-item .fxp, .shop-item .coin { animation-delay: -0.55s !important; }
+.shop-item .fxp:nth-child(2n), .shop-item .coin:nth-child(2n) { animation-delay: -0.95s !important; }
+.shop-item .fxp:nth-child(3n), .shop-item .coin:nth-child(3n) { animation-delay: -0.3s !important; }
+/* Lobby themes, cheaper: Vegas no longer re-tints the whole screen every frame, and the chalet snow
+   slides on the GPU (transform) instead of repainting the background. */
+.lobby-theme.is-vegas { animation: none; }
+.lobby-backdrop.is-chalet::after { inset: -260px 0 0; animation: lt-snow 22s linear infinite; will-change: transform; }
+@keyframes lt-snow { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(40px, 260px, 0); } }
+.lobby-mini.is-chalet::after { animation: none; }
+/* The room's falling petals on the Samurai machine: same treatment. */
+.room-new.is-samurai::before { inset: -300px 0 0; animation: lt-petal 24s linear infinite; will-change: transform; }
+@keyframes lt-petal { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(30px, 300px, 0); } }
+/* While a sheet (shop, settings, profile…) covers the screen, the lobby behind it stops animating. */
+body:has(.app-sheet) .app-lobby *, body:has(.app-sheet) .app-lobby *::before, body:has(.app-sheet) .app-lobby *::after, body:has(.app-sheet) .lobby-backdrop, body:has(.app-sheet) .lobby-backdrop::after { animation-play-state: paused !important; }
+/* Full pages (shop, settings…): the header no longer blurs what scrolls under it (costly at every frame). */
+.app-page__bar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #0b100e; }
+/* And what lies behind a full page stops moving. */
+body:has(.app-page) .app-lobby *, body:has(.app-page) .app-lobby *::before, body:has(.app-page) .app-lobby *::after, body:has(.app-page) .lobby-backdrop, body:has(.app-page) .lobby-backdrop::after, body:has(.app-page) .room-new, body:has(.app-page) .room-new::before { animation-play-state: paused !important; }
