@@ -12,6 +12,7 @@ import { itemOf } from "../lib/shop";
 import { SKINS, useOpenSkins, type SkinId } from "../lib/skins";
 import { AvatarBadge } from "./Avatar";
 import { limitedName } from "./LimitedShop";
+import { Medal } from "./TrophiesSheet";
 import { referral, useReferral, REF_ROUNDS } from "../lib/referral";
 import { Cup } from "./RankingPanel";
 
@@ -461,6 +462,13 @@ export function PlayerCard({ id, onClose, onChallenge }: { id: string; onClose: 
                 </div>
               ))}
             </div>
+            {(c.pub.badges ?? []).length > 0 && (
+              <div className="mt-3 flex items-center gap-1.5">
+                {(c.pub.badges ?? []).map((id) => (
+                  <Medal key={id} id={id} fr={fr} size="sm" />
+                ))}
+              </div>
+            )}
             {c.limited && Object.keys(c.limited).length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5" translate="no">
                 {Object.entries(c.limited).map(([id, n]) => (

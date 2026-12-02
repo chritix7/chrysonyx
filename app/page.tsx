@@ -21,6 +21,10 @@ import { statsStore, useStats } from "../lib/statsStore";
 import { useBalance, useLocked, wallet } from "../lib/wallet";
 import AchievementToasts from "../components/AchievementToasts";
 import GameToasts from "../components/GameToasts";
+import { RoyalLayer } from "../components/RoyalJackpot";
+import MetaLayer from "../components/MetaLayer";
+import { album } from "../lib/album";
+import { trophies } from "../lib/trophies";
 import { ambience } from "../lib/ambience";
 import ErrorBoundary from "../components/ErrorBoundary";
 import { progressionStore, useProgression } from "../lib/progression";
@@ -290,6 +294,8 @@ export default function Home() {
     season.start();
     referral.start();
     live.start();
+    album.start();
+    trophies.start();
     // Play time: counted while the page is visible and used in the last 2 minutes.
     let lastInput = Date.now();
     const onInput = () => (lastInput = Date.now());
@@ -604,6 +610,8 @@ export default function Home() {
       />
       <AchievementToasts />
       <GameToasts />
+      <RoyalLayer />
+      <MetaLayer />
       <StatsPanel open={statsOpen} onClose={() => setStatsOpen(false)} />
       <HotkeysOverlay />
       {settings?.tab === "settings" && <SettingsPage onClose={() => setSettings(null)} onTour={() => setTourOpen(true)} />}

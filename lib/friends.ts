@@ -39,7 +39,7 @@ export type PublicCard = {
   trophies: { week: string; place: 1 | 2 | 3; score: number }[];
   duels: { won: number; lost: number };
   limited?: Record<string, number>;
-  pub: { level?: number; vip?: string; avatar?: string; frame?: string; title?: string; card?: string; since?: string; rounds?: number; biggest?: number; game?: string };
+  pub: { badges?: string[]; level?: number; vip?: string; avatar?: string; frame?: string; title?: string; card?: string; since?: string; rounds?: number; biggest?: number; game?: string };
   online: boolean;
 };
 type State = { loaded: boolean; loading: boolean; error: string; nick: string | null; friends: Friend[]; incoming: Friend[]; outgoing: Friend[]; gifts: Gift[]; duels: DuelView[]; myDuels: { won: number; lost: number; tied: number } };
@@ -69,6 +69,16 @@ function gameNow() {
   }
 }
 
+/** The achievements pinned to the public card (read straight from storage). */
+function pinnedBadges(): string[] {
+  try {
+    const p = JSON.parse(localStorage.getItem("royalace:trophies") ?? "null")?.pinned;
+    return Array.isArray(p) ? p.filter((x) => typeof x === "string").slice(0, 3) : [];
+  } catch {
+    return [];
+  }
+}
+
 /** This player's public card: what friends see. */
 async function sendPub() {
   if (!cloud.get().linked) return;
@@ -85,6 +95,7 @@ async function sendPub() {
     rounds: c.allRounds,
     biggest: c.biggest?.amount ?? 0,
     game: document.visibilityState === "visible" ? gameNow() : "",
+    badges: pinnedBadges(),
   };
   try {
     await call("/api/friends", { op: "pub", pub });

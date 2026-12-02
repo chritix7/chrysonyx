@@ -53,6 +53,7 @@ export const SHOP: ShopItem[] = [
   { id: "av:queen", cat: "avatar", name: "The Queen", note: "Rules the table", price: 60000, swatch: ["#140a1a", "#5a2a78", "#f0c8ff"], glyph: "♛" },
   { id: "av:king", cat: "avatar", name: "The King", note: "Bows to no dealer", price: 90000, swatch: ["#120d04", "#6b4a12", "#ffe08a"], glyph: "♚" },
   { id: "av:snowflake", cat: "avatar", name: "Snowflake", note: "Season pass · Winter, tier 10", price: 300000, swatch: ["#071220", "#2b4f7a", "#e8f4ff"], glyph: "❄", exclusive: "season" },
+  { id: "av:collector", cat: "avatar", name: "Collector", note: "Card album · all 45 cards", price: 500000, swatch: ["#0b0a14", "#3b2f72", "#ffe08a"], glyph: "❖", exclusive: "album" },
   { id: "av:lys", cat: "avatar", name: "Fleur-de-lys", note: "Old-money elegance", price: 150000, swatch: ["#06101f", "#1d3f86", "#e8eef8"], glyph: "⚜" },
   // Titles — under your name.
   { id: "title:newcomer", cat: "title", name: "Newcomer", note: "Fresh at the tables", price: 0, swatch: ["#111", "#222", "#999"], glyph: "Newcomer" },
@@ -65,6 +66,7 @@ export const SHOP: ShopItem[] = [
   { id: "title:frost", cat: "title", name: "Frost Royal", note: "Season pass · Winter, tier 20", price: 450000, swatch: ["#071220", "#2f5f96", "#e8f4ff"], glyph: "Frost Royal", exclusive: "season" },
   { id: "title:wchamp", cat: "title", name: "Winter Champion", note: "Season pass · Winter, tier 30", price: 900000, swatch: ["#0b0f18", "#c99b42", "#e8f4ff"], glyph: "Winter Champion", exclusive: "season" },
   { id: "title:winter", cat: "title", name: "Winter Star", note: "Advent calendar 2026 · day 12", price: 400000, swatch: ["#06101c", "#2b4f7a", "#e8f4ff"], glyph: "Winter Star", exclusive: "advent" },
+  { id: "title:collector", cat: "title", name: "Grand Collector", note: "Card album · all 45 cards", price: 600000, swatch: ["#0b0a14", "#3b2f72", "#ffe08a"], glyph: "Grand Collector", exclusive: "album" },
   { id: "title:legend", cat: "title", name: "Chrysonyx Legend", note: "The ultimate flex", price: 1000000, swatch: ["#120d02", "#c99b42", "#fff3c4"], glyph: "Chrysonyx Legend" },
   // VIP card finishes.
   { id: "card:frost", cat: "card", name: "Frost gold", note: "Advent calendar 2026 · day 24", price: 500000, swatch: ["#070b12", "#1b2a3d", "#f3e2a6"], exclusive: "advent" },

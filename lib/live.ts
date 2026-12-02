@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { dayNumber, today } from "./clock";
+import { royal } from "./royal";
 import { openSkins, type SkinId } from "./skins";
 
 /**
@@ -38,7 +39,10 @@ async function beat() {
   const id = deviceId();
   if (!id || document.visibilityState !== "visible") return;
   try {
-    const r = await fetch("/api/online", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, stats: noStats() ? 0 : 1 }) }).then((x) => x.json());
+    const w = royal.take();
+    const r = await fetch("/api/online", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, stats: noStats() ? 0 : 1, w }) }).then((x) => x.json());
+    royal.sent(w);
+    royal.update(r.royal, Number(r.won) || 0);
     if (typeof r.online === "number" && r.online > 0) {
       online = r.online;
       emit();
@@ -58,6 +62,7 @@ export const live = {
   start() {
     if (started || typeof window === "undefined") return;
     started = true;
+    royal.start();
     void beat();
     window.setInterval(() => void beat(), 90_000);
     document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && void beat());

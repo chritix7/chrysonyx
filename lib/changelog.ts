@@ -1,9 +1,23 @@
 /** The app's version and what changed: shown once after each update. */
-export const APP_VERSION = "1.9.0";
+export const APP_VERSION = "1.10.0";
 
 export type Release = { v: string; date: string; en: string[]; fr: string[] };
 
 export const CHANGELOG: Release[] = [
+  {
+    v: "1.10.0",
+    date: "2026-12-02",
+    en: [
+      "Royal Jackpot: one pot shared by every player, fed by 1% of every stake — it can drop on any round",
+      "Card album: 45 cards to collect on 5 pages, a free pack every day, prizes for full pages",
+      "Achievements: 75 medals in bronze, silver, gold and platinum — pin 3 to your player card",
+    ],
+    fr: [
+      "Jackpot Royal : une cagnotte commune à tous les joueurs, remplie par 1 % de chaque mise — elle peut tomber à chaque manche",
+      "Album de cartes : 45 cartes à collectionner sur 5 pages, un paquet offert chaque jour, des prix pour chaque page complète",
+      "Succès : 75 médailles en bronze, argent, or et platine — épingles-en 3 sur ta fiche joueur",
+    ],
+  },
   {
     v: "1.9.0",
     date: "2026-12-02",

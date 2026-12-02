@@ -27,6 +27,8 @@ type Toast = {
   game?: string;
   /** "challenges": opens the challenges panel on tap. */
   action?: "challenges" | "settings";
+  /** A window event to fire on tap (opens a sheet). */
+  open?: string;
   ms?: number;
 };
 
@@ -105,6 +107,7 @@ export default function GameToasts() {
                 dismiss(t.id);
                 if (t.action === "challenges") window.dispatchEvent(new CustomEvent("royal-ace:open-challenges"));
                 if (t.action === "settings") window.dispatchEvent(new CustomEvent("royal-ace:settings"));
+                if (t.open) window.dispatchEvent(new CustomEvent(t.open));
                 else if (t.game && !wallet.getLocked()) window.dispatchEvent(new CustomEvent("royal-ace:goto-tab", { detail: t.game }));
               }}
             >

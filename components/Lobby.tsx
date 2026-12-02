@@ -28,6 +28,7 @@ import { useCloud } from "../lib/cloud";
 import { useLocked } from "../lib/wallet";
 import { AvatarBadge, useTitle } from "./Avatar";
 import { GrowingValue, SUIT, useLivePools } from "./JackpotBar";
+import { RoyalLine } from "./RoyalJackpot";
 import { JACKPOTS, sanitizePools, type JackpotTier, type Pools } from "../lib/jackpot";
 import { BET_LEVELS } from "../lib/slots";
 import { useOpenSkins } from "../lib/skins";
@@ -395,6 +396,18 @@ function LiveJackpots({ onOpen, compact }: { onOpen: () => void; compact: boolea
   }, []);
   const pools = useLivePools(saved?.pools ?? sanitizePools(null));
   const bet = saved?.bet ?? BET_LEVELS[1];
+  // The bar takes turns: the machine's pools, then the Royal Jackpot shared by everyone.
+  const [showRoyal, setShowRoyal] = useState(false);
+  useEffect(() => {
+    const t = window.setInterval(() => setShowRoyal((v) => !v), showRoyal ? 8000 : 6000);
+    return () => window.clearInterval(t);
+  }, [showRoyal]);
+  if (showRoyal)
+    return (
+      <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("royal-ace:royal-open"))} className={`lb-jp is-royal ${compact ? "is-compact" : ""}`} aria-label="Royal Jackpot">
+        <RoyalLine compact={compact} />
+      </button>
+    );
   return (
     <button type="button" onClick={onOpen} className={`lb-jp ${compact ? "is-compact" : ""}`} aria-label="Progressive jackpots — play Miami Kingpin">
       <span className="lb-jp__live">

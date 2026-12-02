@@ -89,10 +89,11 @@ export default function Page() {
             <p>
               When you are signed in, you can add friends by nickname. We then store the list of your friends and pending requests, the
               gifts and duels between you, and a small public card (nickname, level, avatar, title, VIP card, member since, rounds played,
-              biggest win, whether you are online and which game you are playing). Your friends, and players who open your card from the
+              biggest win, frame, pinned achievements, limited series numbers, whether you are online and which game you are playing). Your friends, and players who open your card from the
               ranking, can see that card; your e-mail and account never appear. Gifts are paid by the house: chips are never moved from one
               player to another. All of this is deleted with your account (Settings), and duels disappear after seven days. If you turn on notifications, we keep your device's push address (given by your browser) to send them; turn them off in
-              Settings at any time.
+              Settings at any time. If you win the Royal Jackpot (shared by all players), your nickname, the amount and the time are shown to
+              other players in the list of last winners; without an account, it shows as &quot;A player&quot;.
             </p>
           </section>
           <section>
@@ -227,11 +228,13 @@ export default function Page() {
             <p>
               Quand tu es connecté, tu peux ajouter des amis par leur pseudo. Nous gardons alors la liste de tes amis et des demandes en
               attente, les cadeaux et les duels entre vous, et une petite carte publique (pseudo, niveau, avatar, titre, carte VIP, date
-              d&apos;inscription, manches jouées, plus gros gain, si tu es en ligne et à quel jeu). Tes amis, et les joueurs qui ouvrent ta
+              d&apos;inscription, manches jouées, plus gros gain, cadre, succès épinglés, numéros de séries limitées, si tu es en ligne et à quel jeu). Tes amis, et les joueurs qui ouvrent ta
               carte depuis le classement, peuvent la voir ; ton e-mail et ton compte n&apos;apparaissent jamais. Les cadeaux sont offerts par
               la maison : aucun jeton ne passe d&apos;un joueur à l&apos;autre. Tout est supprimé avec ton compte (Réglages), et les duels
               disparaissent au bout de sept jours. Si tu actives les notifications, nous gardons l&apos;adresse de notification de ton appareil (fournie par ton
-              navigateur) pour te les envoyer ; tu peux les couper à tout moment dans les Réglages.
+              navigateur) pour te les envoyer ; tu peux les couper à tout moment dans les Réglages. Si tu remportes le Jackpot Royal (commun à
+              tous les joueurs), ton pseudo, le montant et l&apos;heure s&apos;affichent dans la liste des derniers gagnants ; sans compte,
+              tu apparais comme « Un joueur ».
             </p>
           </section>
           <section>

@@ -13,6 +13,9 @@ import { useProgression } from "../lib/progression";
 import { useStats } from "../lib/statsStore";
 import { useShop } from "../lib/shop";
 import { AvatarBadge, useTitle } from "./Avatar";
+import { album, CARDS, useAlbum } from "../lib/album";
+import { TOTAL, useTrophies } from "../lib/trophies";
+import { Medal } from "./TrophiesSheet";
 import RankingPanel, { Cup } from "./RankingPanel";
 import FriendsPanel from "./FriendsPanel";
 import { nav } from "../lib/nav";
@@ -165,6 +168,9 @@ function ProfileExtras({ onClose }: { onClose: () => void }) {
     void board.refresh(true);
   }, []);
   const best = [...wins].sort((a, b) => b.amount - a.amount).slice(0, 5);
+  const alb = useAlbum();
+  const albumOwned = CARDS.filter((k) => (alb.cards[k.id] ?? 0) > 0).length;
+  const tro = useTrophies();
   const trophies = me?.trophies ?? [];
   const goShop = (item: string) => {
     onClose();
@@ -183,6 +189,38 @@ function ProfileExtras({ onClose }: { onClose: () => void }) {
           ▭ {fr ? "Carte VIP" : "VIP card"}
         </button>
       </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-1.5">
+        <button type="button" className="pf-meta" onClick={() => window.dispatchEvent(new CustomEvent("royal-ace:album-open"))}>
+          <span className="pf-meta__i" aria-hidden="true">
+            ❖
+          </span>
+          <span className="min-w-0">
+            <span className="pf-meta__t">{fr ? "Album de cartes" : "Card album"}</span>
+            <span className="pf-meta__s">
+              {albumOwned} / {CARDS.length} {album.packReady() ? (fr ? "· paquet prêt 🎁" : "· pack ready 🎁") : ""}
+            </span>
+          </span>
+        </button>
+        <button type="button" className="pf-meta" onClick={() => window.dispatchEvent(new CustomEvent("royal-ace:trophies-open"))}>
+          <span className="pf-meta__i" aria-hidden="true">
+            🏅
+          </span>
+          <span className="min-w-0">
+            <span className="pf-meta__t">{fr ? "Succès" : "Achievements"}</span>
+            <span className="pf-meta__s">
+              {Object.keys(tro.unlocked).length} / {TOTAL}
+            </span>
+          </span>
+        </button>
+      </div>
+      {tro.pinned.length > 0 && (
+        <div className="mt-2 flex items-center justify-center gap-1.5">
+          {tro.pinned.map((id) => (
+            <Medal key={id} id={id} fr={fr} size="sm" />
+          ))}
+        </div>
+      )}
 
       <p className="rk-champs__h mt-4 !text-left">{fr ? "Vitrine à trophées" : "Trophy case"}</p>
       <div className="pf-case">

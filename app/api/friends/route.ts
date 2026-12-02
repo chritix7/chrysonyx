@@ -148,7 +148,7 @@ export async function POST(req: Request) {
         const p = (body.pub ?? {}) as Pub;
         const str = (v: unknown, n = 40) => (typeof v === "string" ? v.slice(0, n) : undefined);
         const int = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : undefined);
-        const clean: Pub = { level: int(p.level), vip: str(p.vip, 20), avatar: str(p.avatar), frame: str(p.frame), title: str(p.title), card: str(p.card), since: str(p.since, 10), rounds: int(p.rounds), biggest: int(p.biggest), game: str(p.game, 24), at: Date.now() };
+        const clean: Pub = { level: int(p.level), vip: str(p.vip, 20), avatar: str(p.avatar), frame: str(p.frame), title: str(p.title), card: str(p.card), since: str(p.since, 10), rounds: int(p.rounds), biggest: int(p.biggest), game: str(p.game, 24), badges: Array.isArray(p.badges) ? p.badges.filter((b: unknown): b is string => typeof b === "string" && /^[a-z]{2,12}(:[a-z]{4,8})?$/.test(b)).slice(0, 3) : [], at: Date.now() };
         await redis(["SET", `pub:${me}`, JSON.stringify(clean), "EX", 60 * 60 * 24 * 60]);
         return json({ ok: true });
       }

@@ -7,7 +7,7 @@ import { pipeline, redis } from "./redis";
 import { pushReady, sendPush, type PushSub } from "./webpush";
 
 import { LIMITED_IDS } from "../limited";
-export type Pub = { level?: number; vip?: string; avatar?: string; frame?: string; title?: string; card?: string; since?: string; rounds?: number; biggest?: number; game?: string; at?: number };
+export type Pub = { badges?: string[]; level?: number; vip?: string; avatar?: string; frame?: string; title?: string; card?: string; since?: string; rounds?: number; biggest?: number; game?: string; at?: number };
 
 /** The public face of a player, as others may see it. */
 export async function publicCard(uid: string, me: string | null) {
