@@ -29,6 +29,7 @@ const tr = (s: string) => FR[s] ?? s;
 /** Sentences built with numbers or names. */
 const PATTERNS: [RegExp, (...m: string[]) => string][] = [
   [/^Level (\d+)$/, (_, n) => `Niveau ${n}`],
+  [/^Held: (\d) \/ (\d)$/, (_, a, b) => `En réserve : ${a} / ${b}`],
   [/^Lv (\d+)$/, (_, n) => `Niv. ${n}`],
   [/^(\d+) challenges? today$/, (_, n) => `${n} défi${+n > 1 ? "s" : ""} aujourd'hui`],
   [/^✓ Challenges done$/, () => "✓ Défis terminés"],

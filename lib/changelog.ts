@@ -1,9 +1,29 @@
 /** The app's version and what changed: shown once after each update. */
-export const APP_VERSION = "1.8.0";
+export const APP_VERSION = "1.9.0";
 
 export type Release = { v: string; date: string; en: string[]; fr: string[] };
 
 export const CHANGELOG: Release[] = [
+  {
+    v: "1.9.0",
+    date: "2026-12-02",
+    en: [
+      "Daily shop: six items, new every midnight, one at −30%",
+      "Animated frames around your avatar, seen by everyone in the ranking and duels",
+      "Lobby themes: Monaco by night, Vegas neon, Macau red & gold, Winter chalet, Emerald salon",
+      "Limited series: four legendary items, 100 numbered copies each, ever",
+      "New boosts: Super XP ×3, season points ×2 and the streak freeze",
+      "Your purchases are now kept safe between your devices",
+    ],
+    fr: [
+      "Boutique du jour : six articles renouvelés à minuit, dont un à −30 %",
+      "Cadres animés autour de ton avatar, visibles par tous dans le classement et les duels",
+      "Thèmes du lobby : Monaco de nuit, Néons de Vegas, Macao rouge et or, Chalet d'hiver, Salon émeraude",
+      "Séries limitées : quatre objets légendaires, 100 exemplaires numérotés chacun, pour toujours",
+      "Nouveaux boosts : Super XP ×3, points de saison ×2 et le gel de série",
+      "Tes achats sont maintenant protégés entre tes appareils",
+    ],
+  },
   {
     v: "1.8.0",
     date: "2026-11-30",

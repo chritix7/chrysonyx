@@ -58,6 +58,7 @@ import { useEdgeSwipe } from "../lib/swipe";
 import HotkeysOverlay from "../components/HotkeysOverlay";
 import { useBalanceFlash } from "../hooks/useBalanceFlash";
 import { sessionStore } from "../lib/sessionStore";
+import { useShop } from "../lib/shop";
 
 type Tab = "blackjack" | "slots" | "roulette" | "poker" | "craps" | "penalty" | "sports";
 const TABS: { id: Tab; label: string; Icon: (p: { className?: string }) => ReactElement; aria: string }[] = [
@@ -109,6 +110,7 @@ export default function Home() {
   // The lobby is the home screen: games are chosen there, and the Lobby
   // key brings you back to it. Each game has its own address (#craps…).
   const [inLobby, setInLobby] = useState(true);
+  const lobbyTheme = useShop().lobby.replace(/^lobby:/, "");
   const isTab = (x: string): x is Tab => TABS.some((t) => t.id === x);
   const openGame = (id: Tab, replace = false) => {
     setTab(id);
@@ -349,6 +351,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-[#080c0b] text-white">
+      {inLobby && lobbyTheme !== "onyx" && <div className={`lobby-theme lobby-backdrop is-${lobbyTheme}`} aria-hidden="true" />}
       <header className="sticky top-0 z-40 border-b border-[#c8a65b]/20 bg-[#0b100e] pt-[env(safe-area-inset-top)]">
   <div className="mx-auto max-w-screen-2xl px-4 py-2 sm:px-8 sm:py-3">
     <div className="flex items-center gap-3">

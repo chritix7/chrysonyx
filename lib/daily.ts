@@ -60,8 +60,10 @@ export function dailyStatus(
     return { canClaim: false, streakDay: state.streak, reward: 0 };
   }
 
+  // One missed day is forgiven by a streak freeze (bought in the shop).
+  const saved = !!state.lastClaim && state.streak > 0 && shop.get().freezes > 0 && isNextDay(state.lastClaim, prevDay(day));
   const streakDay =
-    state.lastClaim && isNextDay(state.lastClaim, day)
+    state.lastClaim && (isNextDay(state.lastClaim, day) || saved)
       ? state.streak + 1
       : 1;
 
@@ -71,7 +73,16 @@ export function dailyStatus(
     canClaim: true,
     streakDay,
     reward: dailyReward(streakDay) + vip.dailyBonus,
+    /** A streak freeze will be used by this claim. */
+    freeze: saved && !isNextDay(state.lastClaim!, day),
   };
+}
+
+/** The day before ("2026-12-02" → "2026-12-01"). */
+function prevDay(day: string) {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
 }
 
 const KEY = "royalace:daily";
@@ -119,6 +130,7 @@ export const dailyStore = {
 
   state = { lastClaim: day, streak: st.streakDay };
   persist();
+  if ("freeze" in st && st.freeze) shop.useFreeze();
   wallet.add(st.reward);
   // Day 7: the chest also holds a shop item you don't have yet.
   lastChestItem = cycleDay(st.streakDay) === DAILY_MAX_DAYS ? shop.freeChest() : null;

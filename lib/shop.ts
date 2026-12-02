@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { registerMerge, union } from "./cloudMerge";
 import { today } from "./clock";
+import { LIMITED_CAP, isLimited } from "./limited";
 import { wallet } from "./wallet";
 
 /**
@@ -10,7 +11,7 @@ import { wallet } from "./wallet";
  * card, table felts, roulette rooms — plus an XP boost and a mystery chest.
  * Kept with the rest of the progress (and synced by the cloud save).
  */
-export type ShopCat = "chips" | "effect" | "avatar" | "title" | "card" | "back" | "dice" | "blackjack" | "roulette" | "boost";
+export type ShopCat = "chips" | "effect" | "avatar" | "frame" | "title" | "card" | "lobby" | "back" | "dice" | "blackjack" | "roulette" | "boost";
 export type Rarity = "common" | "rare" | "epic" | "legendary";
 export type ShopItem = {
   id: string;
@@ -23,6 +24,10 @@ export type ShopItem = {
   glyph?: string;
   /** Not for sale: won in an event (shown in the shop once owned). */
   exclusive?: string;
+  /** Only sold on the days it is in the daily shop. */
+  rotation?: boolean;
+  /** Numbered series: this many copies, ever (see lib/limited.ts). */
+  limited?: number;
 };
 
 export const SHOP: ShopItem[] = [
@@ -92,6 +97,25 @@ export const SHOP: ShopItem[] = [
   { id: "rl:monaco", cat: "roulette", name: "Monaco", note: "Green baize, mahogany, brass", price: 40000, swatch: ["#1a0f0a", "#0f5c3a", "#d9b45e"] },
   { id: "rl:velours", cat: "roulette", name: "Rouge velours", note: "Bordeaux velvet, black lacquer", price: 40000, swatch: ["#140608", "#5a0f1c", "#e3c27a"] },
   { id: "rl:royal", cat: "roulette", name: "Royal Blue", note: "Royal blue, white, silver", price: 80000, swatch: ["#06102a", "#0f3a8c", "#e8eef8"] },
+  // Animated frames around the avatar (seen in the ranking, duels and by friends).
+  { id: "frame:none", cat: "frame", name: "No frame", note: "Just the gold rim", price: 0, swatch: ["#0c0c0e", "#1d1d21", "#c99b42"] },
+  { id: "frame:gold", cat: "frame", name: "Gold ring", note: "A slow gold shimmer", price: 40000, swatch: ["#140d02", "#6b4a12", "#ffe08a"], rotation: true },
+  { id: "frame:flame", cat: "frame", name: "Golden flame", note: "Flickers like a candle", price: 120000, swatch: ["#1a0802", "#a8400e", "#ffc35a"], rotation: true },
+  { id: "frame:aurora", cat: "frame", name: "Aurora", note: "Northern lights, always moving", price: 150000, swatch: ["#04121a", "#1fae8a", "#a77bff"], rotation: true },
+  { id: "frame:storm", cat: "frame", name: "Lightning", note: "Blue sparks around you", price: 220000, swatch: ["#030814", "#1d4fd8", "#bfe6ff"], rotation: true },
+  { id: "frame:onyx", cat: "frame", name: "Black diamond", note: "Onyx facets catching the light", price: 280000, swatch: ["#020203", "#2a2b31", "#ffffff"], rotation: true },
+  // Lobby themes: the backdrop of the home screen.
+  { id: "lobby:onyx", cat: "lobby", name: "Onyx", note: "The house: black and gold", price: 0, swatch: ["#060807", "#0b100e", "#d7b45b"] },
+  { id: "lobby:emerald", cat: "lobby", name: "Emerald salon", note: "Green velvet and brass lamps", price: 70000, swatch: ["#021510", "#0c4a35", "#e8c36a"], rotation: true },
+  { id: "lobby:monaco", cat: "lobby", name: "Monaco by night", note: "Harbour lights on a navy sky", price: 90000, swatch: ["#030818", "#13306b", "#f3d27a"], rotation: true },
+  { id: "lobby:vegas", cat: "lobby", name: "Vegas neon", note: "Pink and violet glow of the Strip", price: 120000, swatch: ["#0c0014", "#5a0f8a", "#ff4fd2"], rotation: true },
+  { id: "lobby:macao", cat: "lobby", name: "Macau red & gold", note: "Red lacquer, gold lattice", price: 150000, swatch: ["#1a0204", "#7a0a12", "#f0c060"], rotation: true },
+  { id: "lobby:chalet", cat: "lobby", name: "Winter chalet", note: "Firelight and falling snow", price: 200000, swatch: ["#0d0806", "#5a3417", "#ffd9a0"], rotation: true },
+  // Limited series: numbered, 100 copies each, ever.
+  { id: "av:onyxcrown", cat: "avatar", name: "Onyx Crown", note: "Limited series · numbered", price: 2_000_000, swatch: ["#050506", "#26262c", "#ffe9a8"], glyph: "♔", limited: LIMITED_CAP },
+  { id: "frame:sun", cat: "frame", name: "Solar crown", note: "Limited series · numbered", price: 2_500_000, swatch: ["#170c00", "#c98a12", "#fff3c4"], limited: LIMITED_CAP },
+  { id: "title:immortal", cat: "title", name: "Onyx Immortal", note: "Limited series · numbered", price: 1_500_000, swatch: ["#060507", "#3b2a0c", "#ffe08a"], glyph: "Onyx Immortal", limited: LIMITED_CAP },
+  { id: "card:imperial", cat: "card", name: "Imperial onyx", note: "Limited series · numbered", price: 3_000_000, swatch: ["#030303", "#1a1a1d", "#ffd36a"], limited: LIMITED_CAP },
 ];
 
 /** Consumables: bought again and again. */
@@ -99,14 +123,23 @@ export const BOOSTS = [
   { id: "boost:xp1", name: "XP ×2 · 1 hour", note: "Double XP in every game for an hour", price: 15000, minutes: 60 },
   { id: "boost:xp24", name: "XP ×2 · 24 hours", note: "A full day of double XP", price: 180000, minutes: 24 * 60 },
 ] as const;
+/** The other consumables (shown as cards in the shop). */
+export const EXTRA_BOOSTS = [
+  { id: "boost:xp3", icon: "×3", name: "Super XP ×3 · 30 min", note: "Triple XP in every game for half an hour. Replaces ×2 while it runs.", price: 40000 },
+  { id: "boost:season", icon: "❄", name: "Season points ×2 · 24 h", note: "Every round and daily bonus counts double on the season pass.", price: 120000 },
+  { id: "boost:freeze", icon: "🛡", name: "Streak freeze", note: "Miss one day without losing your 7-day streak. Used by itself. Hold 2 at most.", price: 60000 },
+] as const;
+export const MAX_FREEZES = 2;
 export const CHEST_PRICE = 40000;
 
 export const SHOP_CATS: { id: ShopCat; label: string; where: string }[] = [
   { id: "chips", label: "Chip sets", where: "On every betting rail, in all games." },
   { id: "effect", label: "Win showers", where: "Falls on your big wins (computers)." },
   { id: "avatar", label: "Avatars", where: "Next to your name, on your VIP card and in the ranking." },
+  { id: "frame", label: "Animated frames", where: "Around your avatar: ranking, duels, friends." },
   { id: "title", label: "Titles", where: "Shown under your name." },
   { id: "card", label: "VIP card finish", where: "Your VIP card (tap your name in the lobby)." },
+  { id: "lobby", label: "Lobby themes", where: "The backdrop of the home screen." },
   { id: "back", label: "Card backs", where: "Blackjack and Hold'em cards." },
   { id: "dice", label: "Dice", where: "The craps dice." },
   { id: "blackjack", label: "Blackjack felts", where: "Choose it in the blackjack table settings (Felt)." },
@@ -114,7 +147,9 @@ export const SHOP_CATS: { id: ShopCat; label: string; where: string }[] = [
   { id: "boost", label: "Boosts", where: "Consumables — buy as often as you like." },
 ];
 /** What can be equipped straight from the shop, and the slot it goes in. */
-export const EQUIP_SLOT: Partial<Record<ShopCat, "chips" | "effect" | "avatar" | "title" | "card" | "back" | "dice">> = {
+export const EQUIP_SLOT: Partial<Record<ShopCat, "chips" | "effect" | "avatar" | "frame" | "title" | "card" | "lobby" | "back" | "dice">> = {
+  frame: "frame",
+  lobby: "lobby",
   chips: "chips",
   back: "back",
   dice: "dice",
@@ -126,10 +161,52 @@ export const EQUIP_SLOT: Partial<Record<ShopCat, "chips" | "effect" | "avatar" |
 
 export const rarityOf = (price: number): Rarity => (price >= 200000 ? "legendary" : price >= 80000 ? "epic" : price >= 30000 ? "rare" : "common");
 
-type State = { owned: string[]; card: string; chips: string; effect: string; avatar: string; title: string; back: string; dice: string; xpUntil: number; chests: number; deal: { day: string; id: string | null } | null };
+type State = {
+  owned: string[];
+  card: string;
+  chips: string;
+  effect: string;
+  avatar: string;
+  frame: string;
+  title: string;
+  lobby: string;
+  back: string;
+  dice: string;
+  xpUntil: number;
+  xp3Until: number;
+  seasonUntil: number;
+  freezes: number;
+  /** Limited series numbers owned ({ "frame:sun": 37 }). */
+  serials: Record<string, number>;
+  chests: number;
+  deal: { day: string; id: string | null } | null;
+};
 const KEY = "royalace:shop";
 const FREE = SHOP.filter((i) => i.price === 0).map((i) => i.id);
-const EMPTY: State = { owned: FREE, card: "card:gold", chips: "chips:classic", effect: "fx:coins", avatar: "av:ace", title: "title:newcomer", back: "back:table", dice: "dice:ivory", xpUntil: 0, chests: 0, deal: null };
+const EMPTY: State = {
+  owned: FREE,
+  card: "card:gold",
+  chips: "chips:classic",
+  effect: "fx:coins",
+  avatar: "av:ace",
+  frame: "frame:none",
+  title: "title:newcomer",
+  lobby: "lobby:onyx",
+  back: "back:table",
+  dice: "dice:ivory",
+  xpUntil: 0,
+  xp3Until: 0,
+  seasonUntil: 0,
+  freezes: 0,
+  serials: {},
+  chests: 0,
+  deal: null,
+};
+const serialsOf = (v: unknown) => {
+  const out: Record<string, number> = {};
+  if (v && typeof v === "object") for (const [k, n] of Object.entries(v)) if (isLimited(k) && Number(n) > 0) out[k] = Math.floor(Number(n));
+  return out;
+};
 let state: State = EMPTY;
 let loaded = false;
 const listeners = new Set<() => void>();
@@ -154,7 +231,17 @@ function persist() {
 registerMerge(KEY, (incoming, local) => {
   const a = (incoming ?? {}) as Partial<State>;
   const b = (local ?? {}) as Partial<State>;
-  return { ...b, ...a, owned: union(a.owned, b.owned), chests: Math.max(Number(a.chests) || 0, Number(b.chests) || 0), xpUntil: Math.max(Number(a.xpUntil) || 0, Number(b.xpUntil) || 0) };
+  const most = (k: keyof State) => Math.max(Number(a[k]) || 0, Number(b[k]) || 0);
+  return {
+    ...b,
+    ...a,
+    owned: union(a.owned, b.owned),
+    serials: { ...serialsOf(b.serials), ...serialsOf(a.serials) },
+    chests: most("chests"),
+    xpUntil: most("xpUntil"),
+    xp3Until: most("xp3Until"),
+    seasonUntil: most("seasonUntil"),
+  };
 });
 const str = (v: unknown, d: string) => (typeof v === "string" ? v : d);
 
@@ -171,10 +258,16 @@ function load() {
         chips: str(s.chips, EMPTY.chips),
         effect: str(s.effect, EMPTY.effect),
         avatar: str(s.avatar, EMPTY.avatar),
+        frame: str(s.frame, EMPTY.frame),
         title: str(s.title, EMPTY.title),
+        lobby: str(s.lobby, EMPTY.lobby),
         back: str(s.back, EMPTY.back),
         dice: str(s.dice, EMPTY.dice),
         xpUntil: Number(s.xpUntil) || 0,
+        xp3Until: Number(s.xp3Until) || 0,
+        seasonUntil: Number(s.seasonUntil) || 0,
+        freezes: Math.min(MAX_FREEZES, Math.max(0, Math.floor(Number(s.freezes) || 0))),
+        serials: serialsOf(s.serials),
         chests: Number(s.chests) || 0,
         deal: s.deal && typeof s.deal.day === "string" ? s.deal : null,
       };
@@ -206,28 +299,39 @@ const set = (patch: Partial<State>) => {
   emit();
 };
 
-// ── daily deal: one item you don't own, 30% off, changes at midnight ──
+// ── daily shop: 6 items for everyone, new at midnight; the first is 30% off ──
 function hash(s: string) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return h >>> 0;
 }
 export const DEAL_OFF = 0.3;
-function pickDeal(owned: string[], day: string): ShopItem | null {
-  const pool = SHOP.filter((i) => i.price > 0 && !i.exclusive && !owned.includes(i.id));
-  if (!pool.length) return null;
-  return pool[hash(`deal:${day}`) % pool.length];
-}
-/** Today's deal, fixed for the whole day (buying it does not roll a new one). */
-export function dailyDeal(day: string): ShopItem | null {
-  load();
-  if (!day) return null;
-  if (state.deal?.day !== day) {
-    state = { ...state, deal: { day, id: pickDeal(state.owned, day)?.id ?? null } };
-    persist();
+export const DAILY_SLOTS = 6;
+const dailyCache = new Map<string, ShopItem[]>();
+/** Today's six: at least three frames or lobby themes (only sold here), the rest from the catalogue. */
+export function dailyShop(day: string): ShopItem[] {
+  if (!day) return [];
+  const hit = dailyCache.get(day);
+  if (hit) return hit;
+  const sellable = SHOP.filter((i) => i.price > 0 && !i.exclusive && !i.limited);
+  const order = (pool: ShopItem[], salt: string) => [...pool].sort((x, y) => hash(`${day}:${salt}:${x.id}`) - hash(`${day}:${salt}:${y.id}`));
+  const rot = order(sellable.filter((i) => i.rotation), "r").slice(0, 3);
+  const rest = order(sellable.filter((i) => !i.rotation), "c");
+  const picked: ShopItem[] = [...rot];
+  for (const i of rest) {
+    if (picked.length >= DAILY_SLOTS) break;
+    if (picked.filter((p) => p.cat === i.cat).length < 2) picked.push(i);
   }
-  return state.deal?.id ? SHOP.find((i) => i.id === state.deal!.id) ?? null : null;
+  const out = order(picked, "o");
+  dailyCache.set(day, out);
+  return out;
 }
+/** Today's −30% item (the first of the daily shop). */
+export function dailyDeal(day: string): ShopItem | null {
+  return dailyShop(day)[0] ?? null;
+}
+/** Rotation items can only be bought on the days they are in the daily shop. */
+export const onSaleToday = (it: ShopItem, day = today()) => !it.rotation || dailyShop(day).some((d) => d.id === it.id);
 export const dealPrice = (p: number) => Math.round((p * (1 - DEAL_OFF)) / 500) * 500;
 /** Price today (the daily deal is cheaper). */
 export function priceToday(it: ShopItem, day = today()) {
@@ -237,7 +341,7 @@ export function priceToday(it: ShopItem, day = today()) {
 // ── mystery chest: a random cosmetic you don't own, rarer = less likely ──
 const CHEST_WEIGHT: Record<Rarity, number> = { common: 50, rare: 32, epic: 14, legendary: 4 };
 function chestPick(owned: string[]): ShopItem | null {
-  const pool = SHOP.filter((i) => i.price > 0 && !i.exclusive && !owned.includes(i.id) && i.price <= 300000);
+  const pool = SHOP.filter((i) => i.price > 0 && !i.exclusive && !i.limited && !owned.includes(i.id) && i.price <= 300000);
   if (!pool.length) return null;
   const total = pool.reduce((t, i) => t + CHEST_WEIGHT[rarityOf(i.price)], 0);
   let r = Math.random() * total;
@@ -268,7 +372,7 @@ export const shop = {
     load();
     const it = SHOP.find((x) => x.id === id);
     if (!it || state.owned.includes(id)) return true;
-    if (it.exclusive) return false;
+    if (it.exclusive || it.limited || !onSaleToday(it)) return false;
     const price = priceToday(it);
     if (wallet.getLocked() || wallet.getBalance() < price) return false;
     wallet.add(-price);
@@ -309,7 +413,45 @@ export const shop = {
   /** XP multiplier right now (read when XP is earned). */
   xpMultiplier: () => {
     load();
-    return state.xpUntil > Date.now() ? 2 : 1;
+    const now = Date.now();
+    return state.xp3Until > now ? 3 : state.xpUntil > now ? 2 : 1;
+  },
+  /** Season pass points multiplier right now. */
+  seasonMultiplier: () => {
+    load();
+    return state.seasonUntil > Date.now() ? 2 : 1;
+  },
+  /** Buys one of the extra boosts (×3 XP, season ×2, streak freeze). */
+  buyExtra(id: string): "ok" | "poor" | "full" {
+    load();
+    const b = EXTRA_BOOSTS.find((x) => x.id === id);
+    if (!b || wallet.getLocked() || wallet.getBalance() < b.price) return "poor";
+    if (id === "boost:freeze" && state.freezes >= MAX_FREEZES) return "full";
+    wallet.add(-b.price);
+    const now = Date.now();
+    if (id === "boost:xp3") set({ xp3Until: Math.max(now, state.xp3Until) + 30 * 60_000 });
+    else if (id === "boost:season") set({ seasonUntil: Math.max(now, state.seasonUntil) + 24 * 3600_000 });
+    else set({ freezes: state.freezes + 1 });
+    return "ok";
+  },
+  /** The daily bonus saved a streak with a freeze. */
+  useFreeze() {
+    load();
+    if (state.freezes > 0) set({ freezes: state.freezes - 1 });
+  },
+  /** A limited item whose number the server just gave: paid, owned, worn. */
+  ownLimited(id: string, serial: number, pay: boolean) {
+    load();
+    const it = SHOP.find((x) => x.id === id);
+    if (!it?.limited) return false;
+    if (pay) {
+      if (wallet.getLocked() || wallet.getBalance() < it.price) return false;
+      wallet.add(-it.price);
+    }
+    set({ owned: union(state.owned, [id]), serials: { ...state.serials, [id]: serial } });
+    const slot = EQUIP_SLOT[it.cat];
+    if (slot && pay) set({ [slot]: id } as Partial<State>);
+    return true;
   },
   /** Opens a mystery chest: the item, "refund" when everything is owned, or null when not enough chips. */
   openChest(): ShopItem | "refund" | null {

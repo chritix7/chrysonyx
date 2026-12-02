@@ -11,7 +11,7 @@ import { wallet } from "./wallet";
  * Also keeps this player's public card fresh (level, VIP, avatar, game
  * being played), which is what friends see and how "online" is known.
  */
-export type Friend = { id: string; nick: string; level: number; vip: string; avatar: string; game: string; online: boolean; seen: number; week: number | null; gifted: boolean; founder: boolean };
+export type Friend = { id: string; nick: string; level: number; vip: string; avatar: string; frame?: string; game: string; online: boolean; seen: number; week: number | null; gifted: boolean; founder: boolean };
 export type Gift = { from: string; amount: number; at: number };
 export type DuelView = {
   id: string;
@@ -38,7 +38,8 @@ export type PublicCard = {
   cups: number;
   trophies: { week: string; place: 1 | 2 | 3; score: number }[];
   duels: { won: number; lost: number };
-  pub: { level?: number; vip?: string; avatar?: string; title?: string; card?: string; since?: string; rounds?: number; biggest?: number; game?: string };
+  limited?: Record<string, number>;
+  pub: { level?: number; vip?: string; avatar?: string; frame?: string; title?: string; card?: string; since?: string; rounds?: number; biggest?: number; game?: string };
   online: boolean;
 };
 type State = { loaded: boolean; loading: boolean; error: string; nick: string | null; friends: Friend[]; incoming: Friend[]; outgoing: Friend[]; gifts: Gift[]; duels: DuelView[]; myDuels: { won: number; lost: number; tied: number } };
@@ -77,6 +78,7 @@ async function sendPub() {
   const pub = {
     level: prog.level,
     avatar: sh.avatar,
+    frame: sh.frame,
     title: sh.title,
     card: sh.card,
     since: c.since,

@@ -8,13 +8,14 @@ import { useLang } from "../lib/i18n";
 import { useProgression } from "../lib/progression";
 import { useSwipeDown } from "../lib/swipe";
 import { useLocked } from "../lib/wallet";
-import type { ShopItem } from "../lib/shop";
+import { useShop, type ShopItem } from "../lib/shop";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
 /** The 7-day login streak: one door a day, the big chest on day 7. */
 export default function StreakSheet({ onClose }: { onClose: () => void }) {
   const fr = useLang() === "fr";
+  const freezes = useShop().freezes;
   const daily = useDaily();
   const prog = useProgression();
   const locked = useLocked();
@@ -95,6 +96,13 @@ export default function StreakSheet({ onClose }: { onClose: () => void }) {
               ? `Un jour manqué et la série repart au jour 1. ${vip ? `Ton statut VIP ajoute ◈ ${fmt(vip)} par jour.` : "Ton statut VIP ajoutera un bonus chaque jour."}`
               : `Miss a day and the streak starts again at day 1. ${vip ? `Your VIP status adds ◈ ${fmt(vip)} a day.` : "Your VIP status will add a daily bonus."}`}
           </p>
+          {(freezes > 0 || ("freeze" in st && st.freeze)) && (
+            <p className="mt-1.5 text-center text-[11px] font-bold text-[#8fe3a8]">
+              {"freeze" in st && st.freeze
+                ? fr ? "🛡 Ton gel de série a sauvé ta série d'hier !" : "🛡 A streak freeze saves yesterday's miss!"
+                : fr ? `🛡 Gel de série en réserve : ${freezes} — un jour manqué sera pardonné.` : `🛡 Streak freeze held: ${freezes} — one missed day will be forgiven.`}
+            </p>
+          )}
         </div>
       </div>
     </div>,

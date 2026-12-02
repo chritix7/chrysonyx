@@ -8,10 +8,13 @@ import {
   BOOSTS,
   CHEST_PRICE,
   EQUIP_SLOT,
+  EXTRA_BOOSTS,
+  MAX_FREEZES,
   SHOP,
   SHOP_CATS,
-  dailyDeal,
+  dailyShop,
   dealPrice,
+  onSaleToday,
   priceLabel,
   priceToday,
   rarityOf,
@@ -23,6 +26,7 @@ import {
 } from "../lib/shop";
 import { useBalance, useLocked } from "../lib/wallet";
 import { AvatarBadge } from "./Avatar";
+import LimitedShop from "./LimitedShop";
 import { ChipFace } from "./ChipButton";
 import { FxPreview } from "./CoinRain";
 import { CardBackArt } from "./CardArt";
@@ -60,6 +64,12 @@ function DieFace({ it, n, className = "", style }: { it: ShopItem; n: number; cl
  */
 const RARITY_LABEL: Record<Rarity, string> = { common: "Common", rare: "Rare", epic: "Epic", legendary: "Legendary" };
 
+/** This player's own avatar, wearing the frame being looked at. */
+function FramedPreview({ frame, big }: { frame: string; big: boolean }) {
+  const st = useShop();
+  return <AvatarBadge id={st.avatar} frame={frame} size={big ? "xl" : "lg"} />;
+}
+
 export function ItemPreview({ it, big = false }: { it: ShopItem; big?: boolean }) {
   const [a, b, c] = it.swatch;
   const cls = `shop-prev ${big ? "is-big" : ""}`;
@@ -84,6 +94,20 @@ export function ItemPreview({ it, big = false }: { it: ShopItem; big?: boolean }
       return (
         <div className={`${cls} flex items-center justify-center`} style={{ background: `radial-gradient(70% 80% at 50% 40%, ${b}66, #070708)` }}>
           <AvatarBadge id={it.id} size={big ? "xl" : "lg"} />
+        </div>
+      );
+    case "frame":
+      return (
+        <div className={`${cls} flex items-center justify-center`} style={{ background: `radial-gradient(70% 80% at 50% 40%, ${b}55, #070708)` }}>
+          <FramedPreview frame={it.id} big={big} />
+        </div>
+      );
+    case "lobby":
+      return (
+        <div className={`${cls} lobby-mini lobby-theme is-${it.id.slice(6)}`}>
+          <span className="lobby-mini__card" />
+          <span className="lobby-mini__card" />
+          <span className="lobby-mini__card" />
         </div>
       );
     case "title":
@@ -180,6 +204,7 @@ function ItemCard({ it, focus, onMsg, msg, onTry }: { it: ShopItem; focus: boole
   const price = priceToday(it);
   const onDeal = price !== it.price;
   const rarity = rarityOf(it.price);
+  const sale = onSaleToday(it);
   return (
     <div id={`shop-${it.id}`} className={`shop-item is-${rarity} ${focus ? "is-focus" : ""} ${has ? "is-owned" : ""}`}>
       <div className="relative">
@@ -191,6 +216,7 @@ function ItemCard({ it, focus, onMsg, msg, onTry }: { it: ShopItem; focus: boole
         </button>
         {it.price > 0 && <span className={`shop-rarity is-${rarity}`}>{RARITY_LABEL[rarity]}</span>}
         {onDeal && !has && <span className="shop-dealtag">−30%</span>}
+        {it.rotation && !has && <span className={`shop-rot ${sale ? "is-on" : ""}`}>{sale ? "Today only" : "Daily shop"}</span>}
       </div>
       <div className="flex items-baseline justify-between gap-2">
         <p className="shop-item__name">{it.name}</p>
@@ -213,6 +239,8 @@ function ItemCard({ it, focus, onMsg, msg, onTry }: { it: ShopItem; focus: boole
         ) : (
           <span className="lux-tag is-owned">Owned · choose it in the game</span>
         )
+      ) : !sale ? (
+        <span className="lux-tag">Back soon in the daily shop</span>
       ) : (
         <button
           type="button"
@@ -445,49 +473,38 @@ export default function ShopView({ focus }: { focus?: string }) {
   useEffect(() => setDay(today()), []);
   const countdown = useCountdown();
   const boostLeft = useBoostLeft(st.xpUntil);
-  const deal = useMemo(() => (day ? dailyDeal(day) : null), [day]);
+  const daily = useMemo(() => (day ? dailyShop(day) : []), [day]);
   useEffect(() => {
     if (!focus) return;
     const t = window.setTimeout(() => document.getElementById(`shop-${focus}`)?.scrollIntoView({ block: "center", behavior: "smooth" }), 150);
     return () => window.clearTimeout(t);
   }, [focus]);
   const say = (id: string, t: string) => setMsgs((m) => ({ ...m, [id]: t }));
-  const collectible = SHOP.filter((i) => !i.exclusive || st.owned.includes(i.id)).length;
+  const collectible = SHOP.filter((i) => (!i.exclusive && !i.limited) || st.owned.includes(i.id)).length;
   const owned = st.owned.filter((id) => SHOP.some((i) => i.id === id)).length;
 
   return (
     <div className="space-y-5">
-      {/* Featured: daily deal + mystery chest */}
-      <div className="grid gap-3 lg:grid-cols-[1.25fr_1fr_1fr]">
-        {deal && (
-          <div className={`shop-feature is-deal is-${rarityOf(deal.price)}`}>
-            <div className="flex items-center justify-between gap-2">
-              <p className="shop-feature__kicker">Deal of the day</p>
-              <span className="shop-feature__timer" translate="no">
-                ⏱ {countdown}
-              </span>
-            </div>
-            <div className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-3">
-              <ItemPreview it={deal} />
-              <div className="min-w-0">
-                <p className={`shop-rarity is-${rarityOf(deal.price)} !static !inline-block`}>{RARITY_LABEL[rarityOf(deal.price)]}</p>
-                <p className="shop-feature__title mt-1 truncate">{deal.name}</p>
-                <p className="shop-feature__fine">{SHOP_CATS.find((c) => c.id === deal.cat)?.label}</p>
-                <p className="shop-item__price mt-1 !text-[15px]">
-                  <s className="mr-1.5 text-white/35">◈ {priceLabel(deal.price)}</s>◈ {priceLabel(dealPrice(deal.price))}
-                </p>
-                {st.owned.includes(deal.id) ? (
-                  <span className="lux-tag is-equipped mt-1.5">Owned ✓</span>
-                ) : (
-                  <button type="button" className="pr-btn mt-1.5 w-full" disabled={locked} onClick={() => say(deal.id, shop.buy(deal.id) ? "Unlocked ✓" : "Not enough chips")}>
-                    Buy −30%
-                  </button>
-                )}
-                {msgs[deal.id] && <p className="mt-1 text-[10px] text-[#f5d778]">{msgs[deal.id]}</p>}
-              </div>
-            </div>
+      {/* Daily shop: six items for everyone, new at midnight, the first −30% */}
+      {daily.length > 0 && (
+        <section className="dshop">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="st-head !mb-0">Daily shop</p>
+            <span className="shop-feature__timer" translate="no">
+              ⏱ {countdown}
+            </span>
           </div>
-        )}
+          <p className="st-sub -mt-1 mb-2">Six items, new at midnight. Frames and lobby themes are only sold here.</p>
+          <div className="dshop__row">
+            {daily.map((it) => (
+              <ItemCard key={it.id} it={it} focus={focus === it.id} msg={msgs[it.id] ?? null} onMsg={say} onTry={() => setTrying(it)} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Mystery chest + XP boost */}
+      <div className="grid gap-3 lg:grid-cols-2">
         <div className="shop-feature is-chest">
           <p className="shop-feature__kicker">Mystery chest</p>
           <div className="mt-2 flex items-center gap-3">
@@ -543,6 +560,47 @@ export default function ShopView({ focus }: { focus?: string }) {
         </div>
       </div>
 
+      {/* Other boosts */}
+      <section>
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
+          <p className="st-head !mb-0">Boosts</p>
+          <p className="st-sub">Consumables — buy as often as you like.</p>
+        </div>
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          {EXTRA_BOOSTS.map((b) => {
+            const live = b.id === "boost:xp3" ? st.xp3Until > Date.now() : b.id === "boost:season" ? st.seasonUntil > Date.now() : st.freezes > 0;
+            return (
+              <div key={b.id} className={`xb ${live ? "is-live" : ""}`}>
+                <span className="xb__icon" aria-hidden="true">
+                  {b.icon}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="xb__name">{b.name}</p>
+                  <p className="xb__note">{b.note}</p>
+                  {b.id === "boost:freeze" && <p className="xb__state">{`Held: ${st.freezes} / ${MAX_FREEZES}`}</p>}
+                  {b.id !== "boost:freeze" && live && <p className="xb__state">Active ✓</p>}
+                  <button
+                    type="button"
+                    className="pr-btn is-ghost is-row mt-1.5 w-full"
+                    disabled={locked}
+                    onClick={() => {
+                      const r = shop.buyExtra(b.id);
+                      say(b.id, r === "ok" ? "Boost on ✓" : r === "full" ? "You already hold 2" : "Not enough chips");
+                    }}
+                  >
+                    <span>Buy</span>
+                    <span className="text-[#fff3c4]">◈ {priceLabel(b.price)}</span>
+                  </button>
+                  {msgs[b.id] && <p className="mt-1 text-[10px] text-[#f5d778]">{msgs[b.id]}</p>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <LimitedShop />
+
       {/* Collection meter */}
       <div className="shop-collect">
         <div className="flex items-baseline justify-between gap-3">
@@ -572,7 +630,7 @@ export default function ShopView({ focus }: { focus?: string }) {
             <p className="st-sub">{c.where}</p>
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
-            {SHOP.filter((i) => i.cat === c.id && (!i.exclusive || st.owned.includes(i.id))).map((it) => (
+            {SHOP.filter((i) => i.cat === c.id && !i.limited && (!i.exclusive || st.owned.includes(i.id))).map((it) => (
               <ItemCard key={it.id} it={it} focus={focus === it.id} msg={msgs[it.id] ?? null} onMsg={say} onTry={() => setTrying(it)} />
             ))}
           </div>

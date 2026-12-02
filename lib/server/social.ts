@@ -6,7 +6,8 @@ import { getUser } from "./account";
 import { pipeline, redis } from "./redis";
 import { pushReady, sendPush, type PushSub } from "./webpush";
 
-export type Pub = { level?: number; vip?: string; avatar?: string; title?: string; card?: string; since?: string; rounds?: number; biggest?: number; game?: string; at?: number };
+import { LIMITED_IDS } from "../limited";
+export type Pub = { level?: number; vip?: string; avatar?: string; frame?: string; title?: string; card?: string; since?: string; rounds?: number; biggest?: number; game?: string; at?: number };
 
 /** The public face of a player, as others may see it. */
 export async function publicCard(uid: string, me: string | null) {
@@ -20,6 +21,7 @@ export async function publicCard(uid: string, me: string | null) {
     redis<string[]>(["LRANGE", `trophies:${uid}`, 0, 11]),
     redis<unknown>(["HGETALL", `dstats:${uid}`]),
   ]);
+  const lim = (await pipeline(LIMITED_IDS.map((id) => ["HGET", `limown:${id}`, uid]))) as (string | null)[];
   if (!user) return null;
   const pub = pubRaw ? (JSON.parse(pubRaw) as Pub) : {};
   const ds = Array.isArray(dstats) ? Object.fromEntries(Array.from({ length: dstats.length / 2 }, (_, i) => [String(dstats[2 * i]), Number(dstats[2 * i + 1])])) : {};
@@ -36,6 +38,7 @@ export async function publicCard(uid: string, me: string | null) {
     cups: Number(cups) || 0,
     trophies: (tro ?? []).map((t) => JSON.parse(t)),
     duels: { won: ds.won ?? 0, lost: ds.lost ?? 0 },
+    limited: Object.fromEntries(LIMITED_IDS.flatMap((id, i) => (lim[i] ? [[id, Number(lim[i])]] : []))) as Record<string, number>,
     pub,
     online: !!pub.at && Date.now() - pub.at < 5 * 60_000,
   };

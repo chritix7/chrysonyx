@@ -30,6 +30,7 @@ async function listOf(ids: string[], me: string) {
       level: pub.level ?? 1,
       vip: pub.vip ?? "",
       avatar: pub.avatar ?? "",
+      frame: pub.frame ?? "",
       game: pub.game ?? "",
       online: !!pub.at && Date.now() - pub.at < 5 * 60_000,
       seen: pub.at ?? 0,
@@ -147,7 +148,7 @@ export async function POST(req: Request) {
         const p = (body.pub ?? {}) as Pub;
         const str = (v: unknown, n = 40) => (typeof v === "string" ? v.slice(0, n) : undefined);
         const int = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : undefined);
-        const clean: Pub = { level: int(p.level), vip: str(p.vip, 20), avatar: str(p.avatar), title: str(p.title), card: str(p.card), since: str(p.since, 10), rounds: int(p.rounds), biggest: int(p.biggest), game: str(p.game, 24), at: Date.now() };
+        const clean: Pub = { level: int(p.level), vip: str(p.vip, 20), avatar: str(p.avatar), frame: str(p.frame), title: str(p.title), card: str(p.card), since: str(p.since, 10), rounds: int(p.rounds), biggest: int(p.biggest), game: str(p.game, 24), at: Date.now() };
         await redis(["SET", `pub:${me}`, JSON.stringify(clean), "EX", 60 * 60 * 24 * 60]);
         return json({ ok: true });
       }

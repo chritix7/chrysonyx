@@ -11,6 +11,7 @@ import { useLang } from "../lib/i18n";
 import { itemOf } from "../lib/shop";
 import { SKINS, useOpenSkins, type SkinId } from "../lib/skins";
 import { AvatarBadge } from "./Avatar";
+import { limitedName } from "./LimitedShop";
 import { referral, useReferral, REF_ROUNDS } from "../lib/referral";
 import { Cup } from "./RankingPanel";
 
@@ -151,7 +152,7 @@ export default function FriendsPanel({ onJoin }: { onJoin?: () => void }) {
           <ul className="space-y-1">
             {f.incoming.map((r) => (
               <li key={r.id} className="rk-row">
-                <AvatarBadge id={r.avatar || undefined} size="sm" />
+                <AvatarBadge id={r.avatar || "av:ace"} frame={r.frame ?? ""} size="sm" />
                 <span className="min-w-0 flex-1 truncate">{r.nick}</span>
                 <button type="button" className="rk-admin__mini" aria-label={fr ? "Accepter" : "Accept"} onClick={() => void friends.act("accept", r.id)}>
                   ✓
@@ -192,7 +193,7 @@ export default function FriendsPanel({ onJoin }: { onJoin?: () => void }) {
               <li key={x.id} className="rk-row !py-1.5">
                 <button type="button" onClick={() => setCard(x.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
                   <span className="relative shrink-0">
-                    <AvatarBadge id={x.avatar || undefined} size="sm" />
+                    <AvatarBadge id={x.avatar || "av:ace"} frame={x.frame ?? ""} size="sm" />
                     <span className={`fr-dot ${x.online ? "is-on" : ""}`} aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -422,7 +423,7 @@ export function PlayerCard({ id, onClose, onChallenge }: { id: string; onClose: 
               </div>
               <div className="flex items-center justify-between">
                 <span className="vip-card__chip" aria-hidden="true" />
-                <AvatarBadge id={c.pub.avatar || undefined} size="md" />
+                <AvatarBadge id={c.you ? undefined : c.pub.avatar || "av:ace"} frame={c.you ? undefined : c.pub.frame ?? ""} size="md" />
               </div>
               <div>
                 <p className="vip-card__name">
@@ -460,6 +461,15 @@ export function PlayerCard({ id, onClose, onChallenge }: { id: string; onClose: 
                 </div>
               ))}
             </div>
+            {c.limited && Object.keys(c.limited).length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-1.5" translate="no">
+                {Object.entries(c.limited).map(([id, n]) => (
+                  <span key={id} className="lim-chip">
+                    ✦ {limitedName(id, fr)} · {fr ? "n°" : "No."} {n}
+                  </span>
+                ))}
+              </div>
+            )}
             {c.trophies.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {c.trophies.map((t) => (

@@ -104,7 +104,7 @@ export const season = {
   add(points: number) {
     hydrate();
     roll();
-    state = { ...state, points: state.points + points };
+    state = { ...state, points: state.points + points * shop.seasonMultiplier() };
     persist();
     emit();
   },
