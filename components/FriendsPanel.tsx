@@ -27,6 +27,7 @@ const GAME: Record<string, [string, string]> = {
   craps: ["at Craps", "au Craps"],
   penalty: ["at Penalty", "au Penalty"],
   sports: ["at the Sportsbook", "aux paris sportifs"],
+  quick: ["at the quick games", "aux jeux rapides"],
 };
 /** "at Royal Bells" / "au Royal Bells", "at Blackjack"… */
 function doing(game: string, fr: boolean) {

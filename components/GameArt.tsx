@@ -2,7 +2,7 @@
  * Lobby illustrations: gold line art on carbon black, one per game.
  * Pure SVG (no images), light enough for phones.
  */
-export type ArtId = "blackjack" | "slots" | "roulette" | "poker" | "craps" | "penalty" | "sports";
+export type ArtId = "blackjack" | "slots" | "roulette" | "poker" | "craps" | "penalty" | "sports" | "quick";
 
 const Defs = ({ id }: { id: string }) => (
   <defs>
@@ -140,6 +140,35 @@ export default function GameArt({ id, className = "" }: { id: ArtId; className?:
               </text>
             </g>
           ))}
+          <path d="M60 176 H260" stroke={g} strokeOpacity="0.4" />
+        </>
+      )}
+      {id === "quick" && (
+        <>
+          <g transform="translate(118 104) rotate(-14)">
+            <rect x="-30" y="-44" width="60" height="88" rx="8" fill="#f6efdc" stroke={g} strokeWidth="2.5" />
+            <text x="0" y="12" textAnchor="middle" fontSize="40" fontWeight="900" fontFamily="Georgia, serif" fill="#a01c2c">
+              9
+            </text>
+          </g>
+          <g transform="translate(170 98) rotate(6)">
+            <rect x="-30" y="-44" width="60" height="88" rx="8" fill="#f6efdc" stroke={g} strokeWidth="2.5" />
+            <text x="0" y="-22" textAnchor="middle" fontSize="16" fontWeight="900" fontFamily="Georgia, serif" fill="#121212">
+              A
+            </text>
+            <text x="0" y="16" textAnchor="middle" fontSize="30" fill="#121212">
+              ♠
+            </text>
+          </g>
+          <g transform="translate(222 110) rotate(14)">
+            <rect x="-28" y="-36" width="56" height="72" rx="7" fill="#1a150b" stroke={g} strokeWidth="2.5" />
+            {[0, 1, 2].map((r) =>
+              [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={-22 + c * 15} y={-30 + r * 15} width="13" height="13" rx="2.5" fill={r === 1 && c === 1 ? "#f3d27a" : "#c8a65b"} fillOpacity={r === 1 && c === 1 ? 1 : 0.55} />),
+            )}
+            <text x="0" y="31" textAnchor="middle" fontSize="8" fontWeight="900" letterSpacing="1.5" fill={g}>
+              ×1000
+            </text>
+          </g>
           <path d="M60 176 H260" stroke={g} strokeOpacity="0.4" />
         </>
       )}

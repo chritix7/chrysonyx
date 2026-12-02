@@ -37,6 +37,9 @@ const KEY = "royalace:progression";
 const XP_PER_LEVEL = 500;
 
 const XP_BY_EVENT: Partial<Record<GameEvent, number>> = {
+  quickRound: 10,
+  quickWin: 25,
+  quickBigWin: 150,
   spin: 10,
   slotWin: 25,
   respin: 10,

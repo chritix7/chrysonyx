@@ -6,7 +6,7 @@
  * edited) can't buy the top spot. The server rejects impossible rounds and
  * holds back players whose results are statistically implausible.
  */
-export const BOARD_GAMES = ["slots", "bj", "roulette", "poker", "craps", "penalty", "sports", "gamble"] as const;
+export const BOARD_GAMES = ["slots", "bj", "roulette", "poker", "craps", "penalty", "sports", "gamble", "baccarat", "videopoker", "hilo", "scratch"] as const;
 export type BoardGame = (typeof BOARD_GAMES)[number];
 
 /** Highest payout a single round can return, as a multiple of its stake (generous). */
@@ -19,6 +19,10 @@ export const MAX_RETURN: Record<BoardGame, number> = {
   penalty: 100,
   sports: 10000,
   gamble: 2,
+  baccarat: 25,
+  videopoker: 801,
+  hilo: 1001,
+  scratch: 1001,
 };
 
 /** Stakes above this count as this much in the ranking. */

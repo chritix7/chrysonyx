@@ -23,6 +23,7 @@ import AchievementToasts from "../components/AchievementToasts";
 import GameToasts from "../components/GameToasts";
 import { RoyalLayer } from "../components/RoyalJackpot";
 import MetaLayer from "../components/MetaLayer";
+import QuickGames from "../components/QuickGames";
 import { album } from "../lib/album";
 import { trophies } from "../lib/trophies";
 import { ambience } from "../lib/ambience";
@@ -30,7 +31,7 @@ import ErrorBoundary from "../components/ErrorBoundary";
 import { progressionStore, useProgression } from "../lib/progression";
 import { weeklyStore } from "../lib/weekly";
 import ChipFly from "../components/ChipFly";
-import { IconBall, IconTicket, IconDice, IconFocus, IconHome, IconPoker, IconRoulette, IconSlot, IconSpade } from "../components/UiIcons";
+import { IconBall, IconBolt, IconTicket, IconDice, IconFocus, IconHome, IconPoker, IconRoulette, IconSlot, IconSpade } from "../components/UiIcons";
 import Lobby from "../components/Lobby";
 import { profileStore, useProfile } from "../lib/profile";
 import { SettingsPage, ShopPage, type SettingsTab } from "../components/SettingsSheet";
@@ -64,7 +65,7 @@ import { useBalanceFlash } from "../hooks/useBalanceFlash";
 import { sessionStore } from "../lib/sessionStore";
 import { useShop } from "../lib/shop";
 
-type Tab = "blackjack" | "slots" | "roulette" | "poker" | "craps" | "penalty" | "sports";
+type Tab = "blackjack" | "slots" | "roulette" | "poker" | "craps" | "penalty" | "sports" | "quick";
 const TABS: { id: Tab; label: string; Icon: (p: { className?: string }) => ReactElement; aria: string }[] = [
   { id: "blackjack", label: "Blackjack", Icon: IconSpade, aria: "Blackjack" },
   { id: "slots", label: "Slot machine", Icon: IconSlot, aria: "Slot machine" },
@@ -73,6 +74,7 @@ const TABS: { id: Tab; label: string; Icon: (p: { className?: string }) => React
   { id: "craps", label: "Craps", Icon: IconDice, aria: "Craps" },
   { id: "penalty", label: "Penalty", Icon: IconBall, aria: "Penalty shoot-out" },
   { id: "sports", label: "Sportsbook", Icon: IconTicket, aria: "Sports betting" },
+  { id: "quick", label: "Quick games", Icon: IconBolt, aria: "Quick games" },
 ];
 
 /**
@@ -115,6 +117,7 @@ export default function Home() {
   // key brings you back to it. Each game has its own address (#craps…).
   const [inLobby, setInLobby] = useState(true);
   const lobbyTheme = useShop().lobby.replace(/^lobby:/, "");
+
   const isTab = (x: string): x is Tab => TABS.some((t) => t.id === x);
   const openGame = (id: Tab, replace = false) => {
     setTab(id);
@@ -187,12 +190,13 @@ export default function Home() {
       ["craps", "royalace:craps"],
       ["penalty", "royalace:penalty"],
       ["sports", "royalace:sports"],
+      ["quick", "royalace:quick"],
     ];
     const add: Tab[] = [];
     for (const [t, key] of waiting) {
       try {
         const saved = JSON.parse(localStorage.getItem(key) ?? "null");
-        if (saved?.pending || saved?.round) add.push(t);
+        if (saved?.pending || saved?.round || saved?.game) add.push(t);
       } catch {}
     }
     if (add.length) setVisited((v) => new Set([...v, ...add]));
@@ -510,7 +514,7 @@ export default function Home() {
     {/* Focus (immersive) toggle — only meaningful on the blackjack tab.
         Lives in the top toolbar so it shares a row with the game tabs
         and the audio controls. */}
-    {!inLobby && (
+    {!inLobby && tab !== "quick" && (
       <button
         type="button"
         onClick={() => setFocusMode((v) => !v)}
@@ -595,6 +599,13 @@ export default function Home() {
           {visited.has("sports") && (
           <ErrorBoundary label="Sportsbook">
             <Sportsbook active={tab === "sports" && !inLobby} focus={tab === "sports" && !inLobby && focusMode} onFocusChange={setFocusMode} />
+          </ErrorBoundary>
+          )}
+        </div>
+        <div className={tab === "quick" && !inLobby ? "app-view-in" : "hidden"}>
+          {visited.has("quick") && (
+          <ErrorBoundary label="Quick games">
+            <QuickGames active={tab === "quick" && !inLobby} />
           </ErrorBoundary>
           )}
         </div>

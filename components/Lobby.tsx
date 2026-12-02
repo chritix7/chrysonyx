@@ -35,7 +35,7 @@ import { useOpenSkins } from "../lib/skins";
 import { machineOfDay } from "../lib/live";
 import { DAY_XP_MULT, gameOfDay } from "../lib/gameOfDay";
 
-export type LobbyGame = "blackjack" | "slots" | "roulette" | "poker" | "craps" | "penalty" | "sports";
+export type LobbyGame = "blackjack" | "slots" | "roulette" | "poker" | "craps" | "penalty" | "sports" | "quick";
 
 type Info = {
   id: LobbyGame;
@@ -135,6 +135,15 @@ export const LOBBY_GAMES: Info[] = [
     challenge: "sports",
     stat: ["betsPlaced", "betsWon", "bets"],
     session: "sports",
+  },
+  {
+    id: "quick",
+    name: "Quick games",
+    tag: "4 games · VIP salon",
+    facts: ["Baccarat 98.9%", "Video poker 99.5%", "VIP salon from level 10"],
+    limits: "◈ 10 – 5M",
+    rtp: "95–99.5%",
+    about: ["Baccarat: bet on the Player, the Banker or a tie — the closest to 9 wins.", "Video poker (Jacks or Better 9/6): hold your best cards and draw once.", "Hi-Lo: call the next card higher or lower, wins multiply, cash out any time.", "Scratch tickets: three alike wins, up to ×1,000 — a free ticket every day.", "The VIP salon opens at level 10: bets up to ◈ 5M, black-and-gold room, XP ×1.5."],
   },
 ];
 
@@ -337,7 +346,7 @@ function GameCard({ g, i, onOpen, onPlay, badge, compact, day, fav, onFav, onMac
   const [dayMachine, setDayMachine] = useState("");
   useEffect(() => setDayMachine(machineOfDay()), []);
   return (
-    <article className={`lb-card ${g.soon ? "is-soon" : ""} ${g.id === "sports" ? "is-wide" : ""} ${day ? "is-day" : ""}`} style={{ "--i": i } as CSSProperties}>
+    <article className={`lb-card ${g.soon ? "is-soon" : ""} ${day ? "is-day" : ""}`} style={{ "--i": i } as CSSProperties}>
       <button type="button" onClick={onOpen} className="lb-card__hit" aria-label={`${g.name} — details`} />
       <div className="lb-card__art">
         <GameArt id={g.id as ArtId} className="h-full w-full" />

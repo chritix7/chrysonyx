@@ -49,7 +49,10 @@ export type GameEvent =
   | "betWon" // un ticket gagnant
   | "betComboWon" // un combiné d'au moins 3 sélections gagnant
   | "betBigWin" // un ticket gagnant à cote 10 ou plus
-  | "betCashout"; // un cash-out sur un ticket
+  | "betCashout" // un cash-out sur un ticket
+  | "quickRound" // une manche d'un jeu rapide (baccarat, vidéo poker, Hi-Lo, grattage)
+  | "quickWin" // une manche gagnante d'un jeu rapide
+  | "quickBigWin"; // un gain d'au moins 20 fois la mise à un jeu rapide
 
 type Listener = (event: GameEvent, amount: number) => void;
 const listeners = new Set<Listener>();

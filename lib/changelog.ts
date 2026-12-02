@@ -1,9 +1,23 @@
 /** The app's version and what changed: shown once after each update. */
-export const APP_VERSION = "1.10.0";
+export const APP_VERSION = "1.11.0";
 
 export type Release = { v: string; date: string; en: string[]; fr: string[] };
 
 export const CHANGELOG: Release[] = [
+  {
+    v: "1.11.0",
+    date: "2026-12-02",
+    en: [
+      "New: the Quick games hall with Baccarat, Video poker (Jacks or Better), Hi-Lo and Scratch tickets",
+      "A free scratch ticket every day",
+      "VIP salon from level 10: bets up to ◈ 5M, a black-and-gold room and XP ×1.5",
+    ],
+    fr: [
+      "Nouveau : la salle des Jeux rapides avec Baccarat, Vidéo poker (Jacks or Better), Hi-Lo et Tickets à gratter",
+      "Un ticket à gratter offert chaque jour",
+      "Salon VIP dès le niveau 10 : mises jusqu'à ◈ 5M, une salle noir et or et XP ×1,5",
+    ],
+  },
   {
     v: "1.10.0",
     date: "2026-12-02",

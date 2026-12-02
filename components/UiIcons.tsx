@@ -92,3 +92,10 @@ export const IconHome = ({ className = "h-4 w-4" }: { className?: string }) => (
     <path d="M10 19.5v-5.5h4v5.5" />
   </svg>
 );
+export const IconBolt = ({ className = "h-4 w-4" }: { className?: string }) => (
+  <svg {...base} className={className} aria-hidden="true">
+    <rect x="4" y="5" width="9" height="13" rx="1.8" transform="rotate(-8 8.5 11.5)" />
+    <rect x="11" y="5" width="9" height="13" rx="1.8" transform="rotate(8 15.5 11.5)" />
+    <path d="M16.2 8.5l-2 3.2h2.4l-2 3.3" />
+  </svg>
+);
