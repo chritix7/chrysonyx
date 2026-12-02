@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { mergeSave } from "./cloudMerge";
 import { onEvent } from "./events";
 
 /**
@@ -57,8 +58,9 @@ const setMeta = (at: number) => {
     localStorage.setItem(META, JSON.stringify({ at }));
   } catch {}
 };
-/** Replaces this device's data with a save, then reloads. */
-function apply(data: Record<string, string>, at: number) {
+/** Replaces this device's data with a save (purchases and other gains merged in), then reloads. */
+function apply(incoming: Record<string, string>, at: number) {
+  const data = mergeSave(incoming, snapshot());
   try {
     const keys: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -102,7 +104,9 @@ async function push(keepalive = false) {
   if (str === lastSent) return;
   if (keepalive && str.length > 60_000) return; // browsers cap keepalive bodies
   try {
-    const r = await call<{ at: number }>({ op: "save", data }, keepalive);
+    const r = await call<{ at: number; conflict?: boolean }>({ op: "save", data, base: meta().at }, keepalive);
+    // Another device saved since this one last synced: bring it in (merged) instead of overwriting it.
+    if (r.conflict) return void pull();
     lastSent = str;
     setMeta(r.at);
     set({ at: r.at, msg: "" });
@@ -110,10 +114,27 @@ async function push(keepalive = false) {
     if (e instanceof Error && e.message === "signed-out") set({ linked: false });
   }
 }
+let pulling = false;
+async function pull() {
+  if (pulling) return;
+  pulling = true;
+  try {
+    const l = await call<{ save: { at: number; data: Record<string, string> } | null }>({ op: "load" });
+    if (l.save && l.save.at > meta().at + 1000) return apply(l.save.data, l.save.at);
+  } catch {}
+  pulling = false;
+}
+/** Back on this device after playing elsewhere: fetch the newer save before playing on. */
+async function checkNewer() {
+  try {
+    const r = await fetch(API, { credentials: "same-origin", cache: "no-store" }).then((x) => x.json());
+    if (r.linked && (r.at ?? 0) > meta().at + 1000) await pull();
+  } catch {}
+}
 function startSync() {
   if (timer !== null) return;
   timer = window.setInterval(() => void push(), 20_000);
-  const away = () => document.visibilityState === "hidden" && void push(true);
+  const away = () => (document.visibilityState === "hidden" ? void push(true) : void checkNewer());
   document.addEventListener("visibilitychange", away);
   window.addEventListener("pagehide", () => void push(true));
 }

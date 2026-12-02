@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { registerMerge, union } from "./cloudMerge";
 import { today } from "./clock";
 import { wallet } from "./wallet";
 
@@ -133,11 +134,28 @@ let state: State = EMPTY;
 let loaded = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
+/** Bought items another tab saved meanwhile (a stale tab must never drop a purchase). */
+function storedOwned(): string[] {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<State> | null;
+    return Array.isArray(s?.owned) ? s!.owned : [];
+  } catch {
+    return [];
+  }
+}
 function persist() {
   try {
+    const owned = union(state.owned, storedOwned());
+    if (owned.length !== state.owned.length) state = { ...state, owned };
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {}
 }
+// Two copies of the shop meeting (cloud save, save code): purchases add up, never vanish.
+registerMerge(KEY, (incoming, local) => {
+  const a = (incoming ?? {}) as Partial<State>;
+  const b = (local ?? {}) as Partial<State>;
+  return { ...b, ...a, owned: union(a.owned, b.owned), chests: Math.max(Number(a.chests) || 0, Number(b.chests) || 0), xpUntil: Math.max(Number(a.xpUntil) || 0, Number(b.xpUntil) || 0) };
+});
 const str = (v: unknown, d: string) => (typeof v === "string" ? v : d);
 
 function load() {
@@ -174,6 +192,14 @@ function load() {
     }
   } catch {}
 }
+// Another tab bought something: pick it up here too.
+if (typeof window !== "undefined")
+  window.addEventListener("storage", (e) => {
+    if (e.key !== KEY || !loaded) return;
+    loaded = false;
+    load();
+    emit();
+  });
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch };
   persist();

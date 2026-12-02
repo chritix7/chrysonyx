@@ -127,6 +127,12 @@ export async function POST(req: Request) {
         const uid = await sessionUser(req);
         if (!uid) return json({ error: "signed-out" }, 401);
         if (!okData(body.data)) return json({ error: "bad-data" }, 400);
+        // Stale copy (another device saved after this one last synced): don't overwrite, the device merges first.
+        const base = Number(body.base);
+        if (Number.isFinite(base) && base > 0) {
+          const cur = await getSave(uid);
+          if (cur && cur.at > base + 1000) return json({ ok: true, conflict: true, at: cur.at });
+        }
         const at = Date.now();
         await redis(["SET", `save:${uid}`, JSON.stringify({ at, data: body.data })]);
         return json({ ok: true, at });
