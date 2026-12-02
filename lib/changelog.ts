@@ -1,9 +1,25 @@
 /** The app's version and what changed: shown once after each update. */
-export const APP_VERSION = "1.12.0";
+export const APP_VERSION = "1.13.0";
 
 export type Release = { v: string; date: string; en: string[]; fr: string[] };
 
 export const CHANGELOG: Release[] = [
+  {
+    v: "1.13.0",
+    date: "2026-12-03",
+    en: [
+      "Quick games dressed up: real casino chips, gold-framed felt, a lit video poker paytable and the Royal Scratch ticket",
+      "Royal Bells: a richer bell bonus — gold-framed bells, a shine on each new bell and a grander total",
+      "Every slot symbol now has depth and light, lighter to draw on phones",
+      "Phones: a lighter shop, and items that only show on computers are no longer listed",
+    ],
+    fr: [
+      "Jeux rapides relookés : vrais jetons de casino, tapis encadré d'or, table de paiement lumineuse au vidéo poker et ticket Royal Scratch",
+      "Royal Bells : un bonus des cloches plus riche — cloches serties d'or, un reflet sur chaque nouvelle cloche et un total plus grandiose",
+      "Tous les symboles des machines ont du relief et de la lumière, et sont plus légers à afficher sur téléphone",
+      "Téléphones : une boutique plus légère, et les articles visibles seulement sur ordinateur ne sont plus proposés",
+    ],
+  },
   {
     v: "1.12.0",
     date: "2026-12-02",

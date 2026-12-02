@@ -2,7 +2,10 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BELL_RESPINS, BELL_X3_AT, BET_LEVELS, CELLS, PAYLINES_40, REELS, ROWS, STRIPS, type Bell, type LineWin, type Sym } from "../lib/slots";
-import { BELL_ICON } from "../lib/symbolArt2";
+import { BELL_ICON as RAW_BELL } from "../lib/symbolArt2";
+import { polish } from "../lib/symbolPolish";
+
+const BELL_ICON = polish(RAW_BELL);
 import type { Skin } from "../lib/skins";
 import type { SlotsGame } from "../lib/useSlots";
 
@@ -27,7 +30,7 @@ export function SymbolCell({ sym, skin, win, dim = false }: { sym: Sym; skin: Sk
           src={skin.art[sym]}
           alt=""
           draggable={false}
-          className={`select-none object-contain drop-shadow-[0_2px_3px_rgba(0,0,0,0.5)] ${motion} ${isSpecial ? "h-[68%] w-[68%] -translate-y-[7%]" : "h-[80%] w-[80%]"}`}
+          className={`select-none object-contain ${motion} ${isSpecial ? "h-[68%] w-[68%] -translate-y-[7%]" : "h-[80%] w-[80%]"}`}
         />
       ) : (
         <span className={`inline-block text-[1.8rem] leading-none drop-shadow-sm sm:text-[2.5rem] lg:text-[calc(var(--cell)*0.55)] ${win ? `anim-${sym}` : ""}`}>{skin.emoji[sym]}</span>
@@ -36,7 +39,7 @@ export function SymbolCell({ sym, skin, win, dim = false }: { sym: Sym; skin: Sk
         <span aria-hidden="true" className="sym-halo" style={{ ["--halo-c" as string]: sym === "wild" ? "rgba(255,79,163,0.55)" : "rgba(34,211,238,0.55)" }} />
       )}
       {/* Soft tile behind each symbol */}
-      <span aria-hidden="true" className="pointer-events-none absolute inset-[3px] rounded-lg bg-[radial-gradient(ellipse_at_50%_35%,rgba(255,255,255,0.07),transparent_70%)] ring-1 ring-inset ring-white/[0.05] lg:inset-[4px] lg:rounded-xl" />
+      <span aria-hidden="true" className="sym-tile" />
       {win && <span aria-hidden="true" className="win-frame" />}
       {sym === "wild" && <span className={`${tag} ${skin.wildTag}`}>WILD</span>}
       {sym === "scatter" && <span className={`${tag} ${skin.scatterTag}`}>SCATTER</span>}

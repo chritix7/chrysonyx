@@ -206,7 +206,7 @@ function ItemCard({ it, focus, onMsg, msg, onTry }: { it: ShopItem; focus: boole
   const rarity = rarityOf(it.price);
   const sale = onSaleToday(it);
   return (
-    <div id={`shop-${it.id}`} className={`shop-item is-${rarity} ${focus ? "is-focus" : ""} ${has ? "is-owned" : ""}`}>
+    <div id={`shop-${it.id}`} className={`shop-item is-${rarity} ${focus ? "is-focus" : ""} ${has ? "is-owned" : ""} ${it.cat === "effect" ? "pc-only" : ""}`}>
       <div className="relative">
         <button type="button" onClick={onTry} className="block w-full" aria-label={`Try ${it.name}`}>
           <ItemPreview it={it} />
@@ -474,6 +474,15 @@ export default function ShopView({ focus }: { focus?: string }) {
   const countdown = useCountdown();
   const boostLeft = useBoostLeft(st.xpUntil);
   const daily = useMemo(() => (day ? dailyShop(day) : []), [day]);
+  // Win showers only fall on computers: phones don't see them in the shop.
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const on = () => setPhone(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
   useEffect(() => {
     if (!focus) return;
     const t = window.setTimeout(() => document.getElementById(`shop-${focus}`)?.scrollIntoView({ block: "center", behavior: "smooth" }), 150);
@@ -496,7 +505,7 @@ export default function ShopView({ focus }: { focus?: string }) {
           </div>
           <p className="st-sub -mt-1 mb-2">Six items, new at midnight. Frames and lobby themes are only sold here.</p>
           <div className="dshop__row">
-            {daily.map((it) => (
+            {daily.filter((it) => !(phone && it.cat === "effect")).map((it) => (
               <ItemCard key={it.id} it={it} focus={focus === it.id} msg={msgs[it.id] ?? null} onMsg={say} onTry={() => setTrying(it)} />
             ))}
           </div>
@@ -617,14 +626,14 @@ export default function ShopView({ focus }: { focus?: string }) {
 
       <div className="shop-catbar" role="tablist" aria-label="Categories">
         {([["all", "All"], ...SHOP_CATS.filter((c) => c.id !== "boost").map((c) => [c.id, c.label])] as ["all" | ShopCat, string][]).map(([id, label]) => (
-          <button key={id} type="button" role="tab" aria-selected={cat === id} onClick={() => setCat(id)} className={`st-chip ${cat === id ? "is-on" : ""}`}>
+          <button key={id} type="button" role="tab" aria-selected={cat === id} onClick={() => setCat(id)} className={`st-chip ${cat === id ? "is-on" : ""} ${id === "effect" ? "pc-only" : ""}`}>
             {label}
           </button>
         ))}
       </div>
 
       {SHOP_CATS.filter((c) => c.id !== "boost" && (cat === "all" || c.id === cat)).map((c) => (
-        <section key={c.id}>
+        <section key={c.id} className={c.id === "effect" ? "pc-only" : ""}>
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
             <p className="st-head !mb-0">{c.label}</p>
             <p className="st-sub">{c.where}</p>

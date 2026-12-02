@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Sym } from "./slots";
 import { MIAMI_ART } from "./symbolArt";
+import { polishArt } from "./symbolPolish";
 import { BELLS_ART, GOLD_ART, PHARAOH_ART } from "./symbolArt2";
 import { WINTER_ART } from "./symbolArt3";
 import { DRAGON_ART, EGYPT_ART, SAMURAI_ART, VIKING_ART } from "./symbolArt4";
@@ -56,7 +57,7 @@ export const SKINS: Record<SkinId, Skin> = {
     title: "Winter Royale",
     tagline: "Limited edition. Snowmen expand, wilds freeze.",
     emoji: { cherry: "🍬", lemon: "🔵", grape: "🍪", bell: "🔔", gem: "🎁", seven: "❄️", wild: "⛄", scatter: "🔮" },
-    art: WINTER_ART,
+    art: polishArt(WINTER_ART),
     names: { cherry: "Candy cane", lemon: "Bauble", grape: "Gingerbread", bell: "Sleigh bell", gem: "Gift", seven: "Ice crystal", wild: "Snowman", scatter: "Snow globe" },
     labels: { big: "BIG WIN", mega: "BLIZZARD WIN", epic: "WINTER LEGEND", freeSpins: "FROZEN SPINS" },
     confetti: ["#ffffff", "#cfe7ff", "#f3e2a6", "#7fb6e6", "#e23b4a", "#ffffff"],
@@ -85,7 +86,7 @@ export const SKINS: Record<SkinId, Skin> = {
     title: "Royal Bells",
     tagline: "Hot sevens. Five bells ring the bonus.",
     emoji: { cherry: "🍒", lemon: "🍋", grape: "🍇", bell: "🔔", gem: "🍉", seven: "🫐", wild: "7️⃣", scatter: "⭐" },
-    art: BELLS_ART,
+    art: polishArt(BELLS_ART),
     names: { cherry: "Cherries", lemon: "Lemon", grape: "Grapes", bell: "Golden bell", gem: "Watermelon", seven: "Plum", wild: "Hot 7", scatter: "Star" },
     labels: { big: "BIG WIN", mega: "MEGA WIN", epic: "EPIC WIN", freeSpins: "FREE SPINS" },
     confetti: ["#f6dd94", "#ff4d5e", "#ffd166", "#ffffff", "#c78cff", "#7bd36a"],
@@ -114,7 +115,7 @@ export const SKINS: Record<SkinId, Skin> = {
     title: "Miami Kingpin",
     tagline: "Rise from the docks. Own the skyline.",
     emoji: { cherry: "🌴", lemon: "🍹", grape: "🕶️", bell: "🚤", gem: "🏎️", seven: "🐅", wild: "🕴️", scatter: "🌎" },
-    art: MIAMI_ART,
+    art: polishArt(MIAMI_ART),
     names: { cherry: "Palm tree", lemon: "Cocktail", grape: "Shades", bell: "Speedboat", gem: "Sports car", seven: "Tiger", wild: "The Boss", scatter: "Globe" },
     labels: { big: "BIG SCORE", mega: "EMPIRE MOVE", epic: "KINGPIN WIN", freeSpins: "PENTHOUSE SPINS" },
     confetti: ["#ff4fa3", "#22d3ee", "#ffd166", "#ffffff", "#a78bfa", "#ff2e88"],
@@ -143,7 +144,7 @@ export const SKINS: Record<SkinId, Skin> = {
     title: "Chrysonyx Gold",
     tagline: "Every wild multiplies.",
     emoji: { cherry: "🥂", lemon: "💍", grape: "⌚", bell: "🪙", gem: "💎", seven: "👑", wild: "🂡", scatter: "⚜️" },
-    art: GOLD_ART,
+    art: polishArt(GOLD_ART),
     names: { cherry: "Champagne", lemon: "Ring", grape: "Watch", bell: "Gold bars", gem: "Diamond", seven: "Crown", wild: "Golden Ace", scatter: "Royal seal" },
     labels: { big: "BIG WIN", mega: "GOLD RUSH", epic: "ROYAL FORTUNE", freeSpins: "GOLDEN SPINS" },
     confetti: ["#f6dd94", "#e5c779", "#ffffff", "#c99b42", "#fff4c2", "#a87a2c"],
@@ -172,7 +173,7 @@ export const SKINS: Record<SkinId, Skin> = {
     title: "Jade Dragon",
     tagline: "Dragon wilds multiply your wins.",
     emoji: { cherry: "🪙", lemon: "🏮", grape: "🎋", bell: "🥮", gem: "🟢", seven: "🐟", wild: "🐉", scatter: "🧧" },
-    art: DRAGON_ART,
+    art: polishArt(DRAGON_ART),
     names: { cherry: "Lucky coin", lemon: "Lantern", grape: "Bamboo", bell: "Gold ingot", gem: "Jade pearl", seven: "Golden koi", wild: "Jade dragon", scatter: "Jade seal" },
     labels: { big: "BIG WIN", mega: "DRAGON WIN", epic: "EMPEROR'S FORTUNE", freeSpins: "DRAGON SPINS" },
     confetti: ["#3fbf84", "#d8323a", "#f6dd94", "#ffffff", "#9ff0c4", "#e6bd5c"],
@@ -201,7 +202,7 @@ export const SKINS: Record<SkinId, Skin> = {
     title: "Viking Treasure",
     tagline: "The Jarl expands, his wilds stay.",
     emoji: { cherry: "🍺", lemon: "🛡️", grape: "🪓", bell: "🪨", gem: "📿", seven: "🔨", wild: "🧔", scatter: "🧰" },
-    art: VIKING_ART,
+    art: polishArt(VIKING_ART),
     names: { cherry: "Drinking horn", lemon: "Shield", grape: "Axe", bell: "Rune stone", gem: "Gold torc", seven: "War hammer", wild: "The Jarl", scatter: "Treasure chest" },
     labels: { big: "BIG WIN", mega: "RAID WIN", epic: "VALHALLA FORTUNE", freeSpins: "RAID SPINS" },
     confetti: ["#7fb8ff", "#e8edf2", "#f6dd94", "#c98a4a", "#ffffff", "#183f8a"],
@@ -230,7 +231,7 @@ export const SKINS: Record<SkinId, Skin> = {
     title: "Golden Egypt",
     tagline: "The golden mask chooses a symbol.",
     emoji: { cherry: "📜", lemon: "🏺", grape: "🪶", bell: "🐍", gem: "🌞", seven: "🦁", wild: "🎭", scatter: "🗼" },
-    art: EGYPT_ART,
+    art: polishArt(EGYPT_ART),
     names: { cherry: "Papyrus", lemon: "Alabaster jar", grape: "Feather", bell: "Cobra", gem: "Winged sun", seven: "Sphinx", wild: "Golden mask", scatter: "Obelisk" },
     labels: { big: "BIG WIN", mega: "GOLDEN WIN", epic: "DYNASTY FORTUNE", freeSpins: "GOLDEN SPINS" },
     confetti: ["#ffd98a", "#2f5fd6", "#ffffff", "#e6bd5c", "#6fa4ff", "#fff0c8"],
@@ -259,7 +260,7 @@ export const SKINS: Record<SkinId, Skin> = {
     title: "Samurai",
     tagline: "The oni mask expands, its wilds hold.",
     emoji: { cherry: "🌸", lemon: "🍶", grape: "🪭", bell: "✴️", gem: "🗡️", seven: "⛑️", wild: "👹", scatter: "⛩️" },
-    art: SAMURAI_ART,
+    art: polishArt(SAMURAI_ART),
     names: { cherry: "Sakura", lemon: "Sake", grape: "War fan", bell: "Shuriken", gem: "Katana", seven: "Kabuto", wild: "Oni mask", scatter: "Torii" },
     labels: { big: "BIG WIN", mega: "BLADE WIN", epic: "SHOGUN FORTUNE", freeSpins: "HONOUR SPINS" },
     confetti: ["#f27fa8", "#ffffff", "#c9202e", "#ffd36a", "#ffc2d6", "#1a1a22"],
@@ -288,7 +289,7 @@ export const SKINS: Record<SkinId, Skin> = {
     title: "Pharaoh's Vault",
     tagline: "One symbol rules the free spins.",
     emoji: { cherry: "☥", lemon: "🪷", grape: "👁️", bell: "🪲", gem: "🔺", seven: "🐈‍⬛", wild: "🗿", scatter: "☀️" },
-    art: PHARAOH_ART,
+    art: polishArt(PHARAOH_ART),
     names: { cherry: "Ankh", lemon: "Lotus", grape: "Eye of Horus", bell: "Scarab", gem: "Pyramid", seven: "Bastet", wild: "Pharaoh", scatter: "Sun of Ra" },
     labels: { big: "BIG WIN", mega: "TREASURE", epic: "PHARAOH'S FORTUNE", freeSpins: "TOMB SPINS" },
     confetti: ["#f6dd94", "#5a8cff", "#ffb347", "#ffffff", "#7cf2c9", "#d7b45b"],

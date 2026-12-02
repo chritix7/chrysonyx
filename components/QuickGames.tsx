@@ -35,6 +35,7 @@ import { quickPlay } from "../lib/quickPlay";
 import { sfx } from "../lib/sound";
 import { useBalance, useLocked } from "../lib/wallet";
 import PlayingCard from "./PlayingCard";
+import { TableChip } from "./ChipButton";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 const short = (n: number) => (n >= 1_000_000 ? `${n / 1_000_000}M` : n >= 1000 ? `${n / 1000}K` : String(n));
@@ -55,8 +56,8 @@ function BetPicker({ bets, value, onChange, disabled, fr }: { bets: number[]; va
   return (
     <div className="qg-bets" role="radiogroup" aria-label={fr ? "Mise" : "Bet"}>
       {bets.map((b) => (
-        <button key={b} type="button" role="radio" aria-checked={value === b} disabled={disabled} onClick={() => (sfx.chip(), onChange(b))} className={`qg-bet ${value === b ? "is-on" : ""}`}>
-          {short(b)}
+        <button key={b} type="button" role="radio" aria-checked={value === b} aria-label={fmt(b)} disabled={disabled} onClick={() => (sfx.chip(), onChange(b))} className={`qg-chip ${value === b ? "is-on" : ""}`}>
+          <TableChip amount={b} />
         </button>
       ))}
     </div>
@@ -94,11 +95,11 @@ function useBet(bets: number[], key: string) {
 
 /* ───────── Baccarat ───────── */
 const BAC_SPOTS: { id: BacBet; en: string; fr: string; pays: string }[] = [
-  { id: "ppair", en: "P. pair", fr: "Paire J.", pays: "11:1" },
+  { id: "ppair", en: "P pair", fr: "Paire J", pays: "11:1" },
   { id: "player", en: "Player", fr: "Joueur", pays: "1:1" },
-  { id: "tie", en: "Tie", fr: "Égalité", pays: "8:1" },
+  { id: "tie", en: "Tie", fr: "Égal", pays: "8:1" },
   { id: "banker", en: "Banker", fr: "Banque", pays: "0.95:1" },
-  { id: "bpair", en: "B. pair", fr: "Paire B.", pays: "11:1" },
+  { id: "bpair", en: "B pair", fr: "Paire B", pays: "11:1" },
 ];
 function Baccarat({ vip, fr, bets: betList }: { vip: boolean; fr: boolean; bets: number[] }) {
   const balance = useBalance();
@@ -148,6 +149,9 @@ function Baccarat({ vip, fr, bets: betList }: { vip: boolean; fr: boolean; bets:
   return (
     <div className="qg-game">
       <div className="qg-felt bac-felt">
+        <p className="qg-mark">
+          BACCARAT<small>{fr ? "Punto Banco · la Banque paie 0,95 contre 1" : "Punto Banco · Banker pays 0.95 to 1"}</small>
+        </p>
         <div className="bac-hands">
           {(["p", "b"] as const).map((side) => {
             const cards = round ? (side === "p" ? round.player : round.banker) : [];
@@ -179,7 +183,11 @@ function Baccarat({ vip, fr, bets: betList }: { vip: boolean; fr: boolean; bets:
             <button key={s.id} type="button" onClick={() => place(s.id)} disabled={busy} className={`bac-spot is-${s.id} ${bets[s.id] ? "has-bet" : ""} ${done && ((s.id === round!.winner) || (s.id === "ppair" && round!.ppair) || (s.id === "bpair" && round!.bpair)) ? "is-win" : ""}`}>
               <span className="bac-spot__n">{fr ? s.fr : s.en}</span>
               <span className="bac-spot__p">{s.pays}</span>
-              {bets[s.id] ? <span className="bac-spot__chip">{short(bets[s.id]!)}</span> : null}
+              {bets[s.id] ? (
+                <span className="bac-spot__chip">
+                  <TableChip amount={bets[s.id]!} />
+                </span>
+              ) : null}
             </button>
           ))}
         </div>
@@ -256,6 +264,9 @@ function VideoPoker({ vip, fr, bets }: { vip: boolean; fr: boolean; bets: number
   return (
     <div className="qg-game">
       <div className="qg-felt vp-felt">
+        <p className="qg-mark">
+          JACKS OR BETTER<small>{fr ? "Vidéo poker · 9/6" : "Video poker · 9/6"}</small>
+        </p>
         <div className="vp-table">
           {VP_ORDER.map((k) => (
             <div key={k} className={`vp-row ${cur === k ? "is-on" : ""}`}>
@@ -365,6 +376,9 @@ function HiLo({ vip, fr, bets }: { vip: boolean; fr: boolean; bets: number[] }) 
   return (
     <div className="qg-game">
       <div className="qg-felt hilo-felt">
+        <p className="qg-mark">
+          HI · LO<small>{fr ? "Plus haut ou plus bas" : "Higher or lower"}</small>
+        </p>
         <div className="hilo-trail">
           {trail.map((c, i) => (
             <div key={i} className="hilo-mini">
@@ -480,7 +494,8 @@ function Scratch({ vip, fr, bets }: { vip: boolean; fr: boolean; bets: number[] 
     <div className="qg-game">
       <div className="qg-felt sc-felt">
         <div className={`sc-ticket ${ticket ? "" : "is-empty"}`}>
-          <p className="sc-ticket__t">{fr ? "TROIS IDENTIQUES = GAGNÉ" : "THREE ALIKE = WIN"}</p>
+          <p className="sc-ticket__brand">ROYAL SCRATCH</p>
+          <p className="sc-ticket__t">{fr ? "Trois identiques = gagné" : "Three alike = win"}</p>
           <div className="sc-grid">
             {Array.from({ length: 9 }, (_, i) => (
               <button key={i} type="button" disabled={!ticket || open[i]} onClick={() => reveal(i)} onPointerEnter={(e) => e.buttons && reveal(i)} className={`sc-cell ${ticket && open[i] ? "is-open" : ""} ${winSym && ticket!.cells[i] === winSym ? "is-win" : ""}`}>
