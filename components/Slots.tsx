@@ -210,6 +210,10 @@ const MACHINE_LINE: Record<SkinId, string> = {
   pharaoh: "One symbol expands on every free spin",
   classic: "Fruits & sevens · 5 bells start the bell bonus",
   winter: "Limited edition · expanding snowmen · frozen sticky wilds",
+  dragon: "Dragon wilds ×2 ×3 ×5 · they multiply together",
+  viking: "The Jarl expands · sticky wilds in free spins",
+  egypt: "The golden mask expands one symbol in free spins",
+  samurai: "The oni mask expands · sticky wilds in free spins",
 };
 
 export default function Slots({
@@ -710,6 +714,7 @@ useEffect(() => {
           {!phoneScreen && skinId === "gold" && <div className="room-gold" aria-hidden="true" />}
           {!phoneScreen && skinId === "pharaoh" && <div className="room-pharaoh" aria-hidden="true" />}
           {!phoneScreen && skinId === "winter" && <div className="room-winter" aria-hidden="true" />}
+          {!phoneScreen && (skinId === "dragon" || skinId === "viking" || skinId === "egypt" || skinId === "samurai") && <div className={`room-new is-${skinId}`} aria-hidden="true" />}
           {!phoneScreen && !eco && skinId === "miami" && <KingpinRoom party={s.fs !== null} />}
           {dl.active && (
             <div className="pointer-events-auto absolute z-40 max-lg:inset-x-3 max-lg:top-[0.6rem] sm:max-lg:inset-x-8 lg:left-6 lg:top-5">

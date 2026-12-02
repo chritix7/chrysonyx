@@ -1,9 +1,21 @@
 /** The app's version and what changed: shown once after each update. */
-export const APP_VERSION = "1.11.0";
+export const APP_VERSION = "1.12.0";
 
 export type Release = { v: string; date: string; en: string[]; fr: string[] };
 
 export const CHANGELOG: Release[] = [
+  {
+    v: "1.12.0",
+    date: "2026-12-02",
+    en: [
+      "Four new slot machines: Jade Dragon, Viking Treasure, Golden Egypt and Samurai",
+      "Each with its own symbols, room and bonus — they also count for duels and the machine of the day",
+    ],
+    fr: [
+      "Quatre nouvelles machines à sous : Dragon de jade, Trésor viking, Égypte dorée et Samouraï",
+      "Chacune avec ses symboles, sa salle et son bonus — elles comptent aussi pour les duels et la machine du jour",
+    ],
+  },
   {
     v: "1.11.0",
     date: "2026-12-02",

@@ -26,6 +26,7 @@ import {
   PAYS,
   SCATTER_PAYS,
   THEORETICAL_RTP,
+  type MachineId,
   type Paying,
 } from "../../lib/slots";
 import { VAULT_TRIGGER } from "../../lib/vault";
@@ -91,6 +92,9 @@ export default function SlotsSidePanel({
   // Long sentences with numbers inside: written in both languages here.
   const fr = useLang() === "fr";
   const L = (en: string, frText: string) => (fr ? frText : en);
+  // Rules follow the machine's maths (the new machines borrow Gold's or Pharaoh's).
+  const goldLike = !!MACHINES[skinId as MachineId]?.mults;
+  const bookLike = MACHINES[skinId as MachineId]?.fs === "expand";
   const challenges = challengeView(ach).filter((c) => SLOT_KEYS.has(c.def.key));
   const tabs: Array<{ id: Tab; label: string }> = [
     { id: "pay", label: "Paytable" },
@@ -193,7 +197,7 @@ export default function SlotsSidePanel({
         <div className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-2 lg:space-y-0">
           <div className={rule}>
             <Glyph sym="wild" skin={skin} className="h-8 w-8 shrink-0" />
-            <p translate="no"><b className="text-white">{`Wild · ${skin.names.wild}.`}</b> {skinId === "gold"
+            <p translate="no"><b className="text-white">{`Wild · ${skin.names.wild}.`}</b> {goldLike
                 ? L("Lands on every reel (about one spin in 4), replaces every symbol except the scatter and carries a ×2, ×3 or ×5 multiplier. Two wilds on one line multiply together (×3 and ×5 = ×15), up to ×50.", "Tombe sur tous les rouleaux (environ un tour sur 4), remplace tous les symboles sauf le scatter et porte un multiplicateur ×2, ×3 ou ×5. Deux wilds sur une même ligne se multiplient entre eux (×3 et ×5 = ×15), jusqu'à ×50.")
                 : skinId === "classic"
                 ? L("The hot 7 lands on every reel, often stacked, and replaces every symbol except the bells and the star. It also pays on its own: 5 on a line pay the top prize. Every symbol can land stacked, so a full screen of one fruit pays on all 40 lines.", "Le 7 brûlant tombe sur tous les rouleaux, souvent empilé, et remplace tous les symboles sauf les cloches et l'étoile. Il paie aussi tout seul : 5 sur une ligne, c'est le plus gros gain. Tous les symboles peuvent tomber empilés : un écran plein d'un même fruit paie sur les 40 lignes.")
@@ -212,15 +216,15 @@ export default function SlotsSidePanel({
               <span className="w-8 shrink-0 text-center text-xl">🏆</span>
               <p translate="no"><b className="text-white">{L("Jackpot bells.", "Cloches jackpot.")}</b> {L(`MINI pays ${JP_FIXED.mini}× the bet and MINOR ${JP_FIXED.minor}×: both can land several times. MAJOR (progressive) can be won once per bonus. GRAND (the Kingpin, progressive) needs ${GRAND_BELLS} Grand bells in one bonus; with fewer, each Grand bell pays 50× to 100× the bet.`, `MINI paie ${JP_FIXED.mini}× la mise et MINOR ${JP_FIXED.minor}× : les deux peuvent tomber plusieurs fois. MAJOR (progressif) se gagne une fois par bonus. GRAND (le Kingpin, progressif) demande ${GRAND_BELLS} cloches Grand dans le même bonus ; avec moins, chaque cloche Grand paie 50× à 100× la mise.`)}</p>
             </div>
-          </>) : skinId === "pharaoh" ? (
+          </>) : bookLike ? (
             <div className={`${rule} border-[#d7b45b]/45`}>
               <span className="w-8 shrink-0 text-center text-xl">📜</span>
-              <p translate="no"><b className="text-white">{L(`Expanding symbol · ${skin.labels.freeSpins}.`, `Symbole extensible · ${skin.labels.freeSpins}.`)}</b> {L("At the start of the free spins the Pharaoh picks one symbol. On every free spin, when it shows on 3 reels or more, it fills those reels and pays on all 20 lines, wherever the reels are. The Pharaoh (wild) lands more often: he fills his whole reel and that reel counts for the expanding symbol too.", "Au début des tours gratuits, le Pharaon choisit un symbole. À chaque tour gratuit, s'il apparaît sur 3 rouleaux ou plus, il remplit ces rouleaux et paie sur les 20 lignes, même si les rouleaux ne se suivent pas. Le Pharaon (wild) tombe plus souvent : il remplit tout son rouleau, et ce rouleau compte aussi pour le symbole extensible.")}</p>
+              <p translate="no"><b className="text-white">{L(`Expanding symbol · ${skin.labels.freeSpins}.`, `Symbole extensible · ${skin.labels.freeSpins}.`)}</b> {L(`At the start of the free spins the ${skin.names.wild} picks one symbol. On every free spin, when it shows on 3 reels or more, it fills those reels and pays on all 20 lines, wherever the reels are. The wild lands more often: it fills its whole reel and that reel counts for the expanding symbol too.`, `Au début des tours gratuits, le wild (${skin.names.wild}) choisit un symbole. À chaque tour gratuit, s'il apparaît sur 3 rouleaux ou plus, il remplit ces rouleaux et paie sur les 20 lignes, même si les rouleaux ne se suivent pas. Le wild tombe plus souvent : il remplit tout son rouleau, et ce rouleau compte aussi pour le symbole extensible.`)}</p>
             </div>
           ) : (
             <div className={`${rule} border-[#d7b45b]/45`}>
               <span className="w-8 shrink-0 text-center text-xl">🔒</span>
-              <p translate="no"><b className="text-white">{L(`Sticky wilds · ${skin.labels.freeSpins}.`, `Wilds collants · ${skin.labels.freeSpins}.`)}</b> {skinId === "gold"
+              <p translate="no"><b className="text-white">{L(`Sticky wilds · ${skin.labels.freeSpins}.`, `Wilds collants · ${skin.labels.freeSpins}.`)}</b> {goldLike
                 ? L("Wilds land more often, on every reel. Each one locks in place as a ×2 wild until the last free spin and the next ones pile up with it: about 3 per bonus.", "Les wilds tombent plus souvent, sur tous les rouleaux. Chacun se verrouille en wild ×2 jusqu'au dernier tour gratuit et les suivants s'ajoutent : environ 3 par bonus.")
                 : L("During the free spins, wilds can land on every reel. Each one locks in place until the last free spin and the next ones pile up with it: 1, 2, 3 wilds or more stay on the reels and pay on every line they touch. About 3 per bonus on average.", "Pendant les tours gratuits, les wilds peuvent tomber sur tous les rouleaux. Chacun se verrouille sur place jusqu'au dernier tour gratuit et les suivants s'ajoutent : 1, 2, 3 wilds ou plus restent sur les rouleaux et paient sur chaque ligne qu'ils touchent. Environ 3 par bonus en moyenne.")}</p>
             </div>

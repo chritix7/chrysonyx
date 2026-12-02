@@ -67,11 +67,11 @@ export const LOBBY_GAMES: Info[] = [
   {
     id: "slots",
     name: "Slot machines",
-    tag: "4 machines · 5 reels",
-    facts: ["4 progressive jackpots", "Miami · Gold · Pharaoh · Bells"],
+    tag: "9 machines · 5 reels",
+    facts: ["4 progressive jackpots", "4 new machines"],
     limits: "◈ 20 – 100K",
     rtp: "96%",
-    about: ["Miami Kingpin: expanding Boss wilds and re-spins, sticky wilds in the free spins.", "Chrysonyx Gold: multiplier wilds ×2, ×3, ×5 that multiply together.", "Pharaoh's Vault: one symbol expands on every free spin and pays on all lines.", "Royal Bells: 5 bells start the bell bonus — fill the screen for the Grand.", "Four jackpots grow with every spin: Mini, Minor, Major, Kingpin."],
+    about: ["Miami Kingpin: expanding Boss wilds and re-spins, sticky wilds in the free spins.", "Chrysonyx Gold: multiplier wilds ×2, ×3, ×5 that multiply together.", "Pharaoh's Vault: one symbol expands on every free spin and pays on all lines.", "Royal Bells: 5 bells start the bell bonus — fill the screen for the Grand.", "New: Jade Dragon, Viking Treasure, Golden Egypt and Samurai.", "Four jackpots grow with every spin: Mini, Minor, Major, Kingpin."],
     challenge: "slots",
     stat: ["spins", "slotWins", "spins"],
     session: "slots",
@@ -339,6 +339,10 @@ const LOBBY_MACHINES: [string, string][] = [
   ["gold", "Gold"],
   ["pharaoh", "Pharaoh"],
   ["classic", "Bells"],
+  ["dragon", "Dragon"],
+  ["viking", "Viking"],
+  ["egypt", "Egypt"],
+  ["samurai", "Samurai"],
   ["winter", "Winter"],
 ];
 function GameCard({ g, i, onOpen, onPlay, badge, compact, day, fav, onFav, onMachine }: { g: Info; i: number; onOpen: () => void; onPlay: () => void; badge: Badge; compact: boolean; day: boolean; fav: boolean; onFav: () => void; onMachine?: (id: string) => void }) {
@@ -357,11 +361,27 @@ function GameCard({ g, i, onOpen, onPlay, badge, compact, day, fav, onFav, onMac
         {day && <span className="lb-day">{`★ Game of the day · XP ×${DAY_XP_MULT}`}</span>}
         {g.id === "slots" && onMachine && (
           <span className="lb-machines" role="group" aria-label="Machines">
-            {LOBBY_MACHINES.filter(([id]) => (openIds as string[]).includes(id)).map(([id, label]) => (
-              <button key={id} type="button" onClick={() => onMachine(id)} className={`lb-machine is-${id} ${id === dayMachine ? "is-day" : ""}`} translate="no" title={id === dayMachine ? "Machine of the day · XP ×2" : undefined}>
-                {label}
-              </button>
-            ))}
+            {(() => {
+              // The machine of the day first, three chips at most, then "+N".
+              const open = LOBBY_MACHINES.filter(([id]) => (openIds as string[]).includes(id));
+              const sorted = [...open.filter(([id]) => id === dayMachine), ...open.filter(([id]) => id !== dayMachine)];
+              const shown = sorted.slice(0, 3);
+              const more = sorted.length - shown.length;
+              return (
+                <>
+                  {shown.map(([id, label]) => (
+                    <button key={id} type="button" onClick={() => onMachine(id)} className={`lb-machine is-${id} ${id === dayMachine ? "is-day" : ""}`} translate="no" title={id === dayMachine ? "Machine of the day · XP ×2" : undefined}>
+                      {label}
+                    </button>
+                  ))}
+                  {more > 0 && (
+                    <button type="button" onClick={() => onMachine(sorted[shown.length][0])} className="lb-machine is-more" translate="no">
+                      +{more}
+                    </button>
+                  )}
+                </>
+              );
+            })()}
           </span>
         )}
         {g.soon && <span className="lb-badge is-soon">Coming soon</span>}
