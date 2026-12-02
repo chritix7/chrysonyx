@@ -31,7 +31,7 @@ import {
 } from "../../lib/slots";
 import { VAULT_TRIGGER } from "../../lib/vault";
 
-const SHORT: Record<SkinId, string> = { miami: "Miami", gold: "Gold", pharaoh: "Pharaoh", classic: "Bells", winter: "Winter" };
+const SHORT: Record<SkinId, string> = { miami: "Miami", gold: "Gold", pharaoh: "Pharaoh", classic: "Bells", winter: "Winter", dragon: "Dragon", viking: "Viking", egypt: "Egypt", samurai: "Samurai" };
 
 const PAY_ROWS: Paying[] = ["seven", "wild", "gem", "bell", "grape", "lemon", "cherry"];
 
