@@ -10,6 +10,7 @@ import { nav } from "../lib/nav";
 import { useSwipeDown } from "../lib/swipe";
 import { TOTAL, useTrophies } from "../lib/trophies";
 import { AvatarBadge } from "./Avatar";
+import { IconGift, usePending } from "./CollectAll";
 
 type Item = { id: string; icon: React.ReactNode; en: string; fr: string; sub?: string; badge?: number; dot?: boolean; go: () => void };
 
@@ -134,9 +135,22 @@ export default function QuickMenu() {
     { id: "shop", icon: ICON.shop, en: "Shop", fr: "Boutique", go: go(() => ev("royal-ace:settings", { tab: "shop" })) },
     { id: "settings", icon: ICON.settings, en: "Settings", fr: "Réglages", go: go(() => ev("royal-ace:settings", { tab: "settings" })) },
   ];
-  const alert = social > 0 || !!me?.prize || pack;
+  const pending = usePending().filter((p) => !p.play);
+  const pendingChips = pending.reduce((a, p) => a + p.chips, 0);
+  const alert = pending.length > 0 || social > 0 || !!me?.prize || pack;
 
   const grid = (
+    <>
+    {pending.length > 0 && (
+      <button type="button" className="qm-collect" onClick={go(() => ev("royal-ace:collect-open"))}>
+        <span className="qm-collect__i">{IconGift}</span>
+        <span className="min-w-0 flex-1 text-left">
+          <span className="qm-collect__t">{fr ? "Tout récupérer" : "Collect all"}</span>
+          <span className="qm-collect__s">{fr ? `${pending.length} en attente` : `${pending.length} waiting`}</span>
+        </span>
+        {pendingChips > 0 && <span className="qm-collect__v">+{pendingChips.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ")}</span>}
+      </button>
+    )}
     <div className="qm-grid" role="menu">
       {items.map((it) => (
         <button key={it.id} type="button" role="menuitem" onClick={it.go} className={`qm-item ${it.id === "shop" || it.id === "settings" ? "is-minor" : ""}`}>
@@ -151,6 +165,17 @@ export default function QuickMenu() {
         </button>
       ))}
     </div>
+    {!phone && (
+      <button type="button" className="qm-search" onClick={go(() => ev("royal-ace:search-open"))}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m16 16 4.5 4.5" />
+        </svg>
+        <span className="flex-1 text-left">{fr ? "Rechercher…" : "Search…"}</span>
+        <kbd>Ctrl F</kbd>
+      </button>
+    )}
+    </>
   );
 
   return (

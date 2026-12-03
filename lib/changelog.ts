@@ -1,9 +1,23 @@
 /** The app's version and what changed: shown once after each update. */
-export const APP_VERSION = "1.14.0";
+export const APP_VERSION = "1.15.0";
 
 export type Release = { v: string; date: string; en: string[]; fr: string[] };
 
 export const CHANGELOG: Release[] = [
+  {
+    v: "1.15.0",
+    date: "2026-12-03",
+    en: [
+      "“Collect all”: one gold button picks up everything waiting — daily bonus, challenges, season tiers, weekly chest, advent doors, album pack, gifts and prizes",
+      "Change game without the lobby: touch the game's name at the top",
+      "Computers: Ctrl+F (⌘F on Mac) opens a search bar — type the first letters and pick a game, a machine or a screen",
+    ],
+    fr: [
+      "« Tout récupérer » : un bouton doré ramasse tout ce qui attend — bonus du jour, défis, paliers de saison, coffre de la semaine, cases de l'Avent, paquet de l'album, cadeaux et prix",
+      "Change de jeu sans repasser par le lobby : touche le nom du jeu en haut",
+      "Ordinateur : Ctrl+F (⌘F sur Mac) ouvre une barre de recherche — tape les premières lettres et choisis un jeu, une machine ou un écran",
+    ],
+  },
   {
     v: "1.14.0",
     date: "2026-12-03",

@@ -818,6 +818,8 @@ export const FR: Record<string, string> = {
 "Today's challenges": "Défis du jour",
 "Today's session — open the details": "Session du jour — voir le détail",
 "Toggle Focus mode": "Basculer le mode focus",
+"Search a game or a screen": "Rechercher un jeu ou un écran",
+"Change game": "Changer de jeu",
 "Toggle music": "Couper/activer la musique",
 "Toggle sound effects": "Couper/activer les effets",
 "Toggle vibration": "Couper/activer les vibrations",

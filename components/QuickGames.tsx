@@ -463,6 +463,7 @@ function Scratch({ vip, fr, bets }: { vip: boolean; fr: boolean; bets: number[] 
         localStorage.setItem(FREE_KEY, today());
       } catch {}
       setFreeDay(today());
+      window.dispatchEvent(new Event("royal-ace:scratch-used"));
     }
     setTicket({ ...scratchTicket(), price, free });
     setOpen(Array(9).fill(false));
@@ -565,6 +566,15 @@ export default function QuickGames({ active }: { active: boolean }) {
       if (g && GAMES.some((x) => x.id === g)) setGame(g);
       setVip(localStorage.getItem("royalace:quick-vip") === "1");
     } catch {}
+  }, []);
+  // "Collect all" opens the free scratch ticket directly.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const g = (e as CustomEvent<QuickId>).detail;
+      if (GAMES.some((x) => x.id === g)) setGame(g);
+    };
+    window.addEventListener("royal-ace:quick-game", on);
+    return () => window.removeEventListener("royal-ace:quick-game", on);
   }, []);
   useEffect(() => {
     if (!vipOpen && vip) setVip(false);

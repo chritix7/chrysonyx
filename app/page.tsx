@@ -62,6 +62,9 @@ import { live } from "../lib/live";
 import LiveBar from "../components/LiveBar";
 import { useEdgeSwipe } from "../lib/swipe";
 import HotkeysOverlay from "../components/HotkeysOverlay";
+import CollectAll from "../components/CollectAll";
+import GameSwitch from "../components/GameSwitch";
+import CommandBar from "../components/CommandBar";
 import { useBalanceFlash } from "../hooks/useBalanceFlash";
 import { sessionStore } from "../lib/sessionStore";
 import { useShop } from "../lib/shop";
@@ -478,17 +481,7 @@ export default function Home() {
         <IconHome className="h-[17px] w-[17px]" />
         <span>Lobby</span>
       </button>
-      <span className="ui-game-name hidden min-w-0 truncate sm:inline-flex">
-        {(() => {
-          const T = TABS.find((t) => t.id === tab)!;
-          return (
-            <>
-              <T.Icon className="h-4 w-4 shrink-0" />
-              {T.label}
-            </>
-          );
-        })()}
-      </span>
+      <GameSwitch games={TABS} current={tab} locked={locked} onPick={(id) => isTab(id) && openGame(id, true)} />
       <span role="status" className={`min-w-0 flex-1 truncate text-[10px] text-white/40 max-[399px]:hidden sm:text-xs ${locked && tab !== "slots" ? "visible" : "invisible"}`}>
         Round in progress…
       </span>
@@ -501,6 +494,7 @@ export default function Home() {
     <div className="hidden">
       <AudioControls />
     </div>
+    <CollectAll hidePhone={!inLobby} />
     <QuickMenu />
     <InboxBell />
     <button
@@ -645,6 +639,7 @@ export default function Home() {
       <MetaLayer />
       <StatsPanel open={statsOpen} onClose={() => setStatsOpen(false)} />
       <HotkeysOverlay />
+      <CommandBar />
       {settings?.tab === "settings" && <SettingsPage onClose={() => setSettings(null)} onTour={() => setTourOpen(true)} />}
       {settings?.tab === "shop" && <ShopPage item={settings.item} onClose={() => setSettings(null)} />}
       {tourOpen && inLobby && <WelcomeTour onClose={() => setTourOpen(false)} />}

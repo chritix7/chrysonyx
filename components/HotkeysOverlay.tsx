@@ -32,6 +32,7 @@ const SHORTCUTS: Array<{ keys: string[]; label: string; group: string }> = [
   { keys: ["X"], label: "Double the current bet", group: "Flow" },
 
   // Interface
+  { keys: ["Ctrl", "F"], label: "Search a game or a screen", group: "Interface" },
   { keys: ["F"], label: "Toggle Focus mode", group: "Interface" },
   { keys: ["?"], label: "Open this cheat-sheet", group: "Interface" },
   { keys: ["Esc"], label: "Close modal / exit Focus", group: "Interface" },
