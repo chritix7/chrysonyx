@@ -592,6 +592,11 @@ export default function Lobby({
   // The daily bonus is the 7-day streak sheet (it also opens by itself once a day).
   const [streakOpen, setStreakOpen] = useState(false);
   const [seasonOpen, setSeasonOpen] = useState(false);
+  useEffect(() => {
+    const on = () => setSeasonOpen(true);
+    window.addEventListener("royal-ace:season-show", on);
+    return () => window.removeEventListener("royal-ace:season-show", on);
+  }, []);
   const seasonState = useSeason();
   const seasonTier = tierOf(seasonState.points);
   const seasonReady = Array.from({ length: seasonTier }, (_, i) => i + 1).filter((t) => !seasonState.claimed.includes(t)).length;

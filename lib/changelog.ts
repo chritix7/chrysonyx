@@ -1,9 +1,21 @@
 /** The app's version and what changed: shown once after each update. */
-export const APP_VERSION = "1.13.0";
+export const APP_VERSION = "1.14.0";
 
 export type Release = { v: string; date: string; en: string[]; fr: string[] };
 
 export const CHANGELOG: Release[] = [
+  {
+    v: "1.14.0",
+    date: "2026-12-03",
+    en: [
+      "New “My space” button at the top of every screen: profile, friends, ranking, album, achievements, season pass, challenges and rewards in one tap",
+      "A much smoother shop on computers",
+    ],
+    fr: [
+      "Nouveau bouton « Mon espace » en haut de chaque écran : profil, amis, classement, album, succès, pass de saison, défis et récompenses en un geste",
+      "Une boutique beaucoup plus fluide sur ordinateur",
+    ],
+  },
   {
     v: "1.13.0",
     date: "2026-12-03",

@@ -4203,3 +4203,21 @@ body:has(.app-sheet) .app-lobby *, body:has(.app-sheet) .app-lobby *::before, bo
 .app-page__bar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #0b100e; }
 /* And what lies behind a full page stops moving. */
 body:has(.app-page) .app-lobby *, body:has(.app-page) .app-lobby *::before, body:has(.app-page) .app-lobby *::after, body:has(.app-page) .lobby-backdrop, body:has(.app-page) .lobby-backdrop::after, body:has(.app-page) .room-new, body:has(.app-page) .room-new::before { animation-play-state: paused !important; }
+
+/* ── "My space" quick menu ── */
+.qm-btn { gap: 0.45rem; padding-left: 0.3rem; }
+.qm-btn__av { position: relative; display: inline-flex; }
+.qm-btn__av .av-badge { width: 1.65rem; height: 1.65rem; font-size: 11px; }
+.qm-pop { position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 90; width: 24rem; border-radius: 18px; border: 1px solid transparent; padding: 0.55rem; background: linear-gradient(180deg, #17161a, #09090b) padding-box, linear-gradient(180deg, rgba(240, 211, 139, 0.7), rgba(143, 106, 38, 0.25)) border-box; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7); animation: ga-in 0.18s ease-out both; }
+.qm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
+@media (max-width: 1023px) { .qm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .qm-item { flex-direction: column; text-align: center; gap: 0.3rem; padding: 0.65rem 0.3rem; } .qm-item__s { text-align: center; } }
+.qm-item { display: flex; min-width: 0; align-items: center; gap: 0.6rem; border-radius: 13px; border: 1px solid rgba(240, 211, 139, 0.14); background: radial-gradient(100% 120% at 0% 0%, rgba(240, 211, 139, 0.06), transparent 60%), linear-gradient(180deg, #18171b, #0c0c0e); padding: 0.55rem 0.6rem; text-align: left; transition: border-color 0.15s, transform 0.15s; }
+@media (hover: hover) { .qm-item:hover { border-color: rgba(240, 211, 139, 0.5); transform: translateY(-1px); } }
+.qm-item.is-minor { opacity: 0.85; }
+.qm-item__i { position: relative; display: grid; width: 2.1rem; height: 2.1rem; flex-shrink: 0; place-items: center; border-radius: 11px; color: #1a1206; background: linear-gradient(180deg, #fbe9b2, #d9ae54 55%, #a87a2c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+.qm-item__i svg { width: 1.15rem; height: 1.15rem; }
+.qm-item__t { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 800; color: rgba(255, 255, 255, 0.9); }
+.qm-item__s { display: block; font-size: 10px; color: rgba(255, 233, 168, 0.65); }
+.qm-badge { position: absolute; right: -6px; top: -6px; min-width: 1.05rem; height: 1.05rem; border-radius: 9999px; padding: 0 0.25rem; display: grid; place-items: center; font-size: 9.5px; font-weight: 900; color: #fff; background: #e23a3a; box-shadow: 0 0 0 2px #0c0c0e; }
+.qm-dot { position: absolute; right: -3px; top: -3px; width: 0.6rem; height: 0.6rem; border-radius: 9999px; background: #e23a3a; box-shadow: 0 0 0 2px #0c0c0e; }
+.qm-dot.is-btn { right: -2px; top: -2px; }

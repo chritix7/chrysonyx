@@ -24,6 +24,7 @@ import GameToasts from "../components/GameToasts";
 import { RoyalLayer } from "../components/RoyalJackpot";
 import MetaLayer from "../components/MetaLayer";
 import QuickGames from "../components/QuickGames";
+import QuickMenu from "../components/QuickMenu";
 import { album } from "../lib/album";
 import { trophies } from "../lib/trophies";
 import { ambience } from "../lib/ambience";
@@ -252,8 +253,22 @@ export default function Home() {
   // A challenge notice opens the panel.
   useEffect(() => {
     const open = () => setAchievementsOpen(true);
+    const openRewards = () => setRewardsOpen(true);
+    // The season pass lives on the lobby: come back to it first.
+    const openSeason = (e: Event) => {
+      if ((e as CustomEvent).detail === "relay") return;
+      if (inLobbyRef.current) return window.dispatchEvent(new CustomEvent("royal-ace:season-show"));
+      goLobbyRef.current();
+      window.setTimeout(() => window.dispatchEvent(new CustomEvent("royal-ace:season-show")), 160);
+    };
     window.addEventListener("royal-ace:open-challenges", open);
-    return () => window.removeEventListener("royal-ace:open-challenges", open);
+    window.addEventListener("royal-ace:open-rewards", openRewards);
+    window.addEventListener("royal-ace:season-open", openSeason);
+    return () => {
+      window.removeEventListener("royal-ace:open-challenges", open);
+      window.removeEventListener("royal-ace:open-rewards", openRewards);
+      window.removeEventListener("royal-ace:season-open", openSeason);
+    };
   }, []);
 
   // Live figures for the header cards.
@@ -332,7 +347,11 @@ export default function Home() {
       const v = (e as CustomEvent<NavView>).detail;
       if (v === "shop") setSettings({ tab: "shop" });
       else setSettings((cur) => (cur?.tab === "shop" ? null : cur));
-      if (v !== "shop" && !inLobbyRef.current) goLobbyRef.current();
+      if (v !== "shop" && !inLobbyRef.current) {
+        goLobbyRef.current();
+        // The lobby (which opens these screens) mounts now: ask it again once it is there.
+        if (v !== "lobby") window.setTimeout(() => window.dispatchEvent(new CustomEvent("royal-ace:nav", { detail: v })), 160);
+      }
     };
     window.addEventListener("royal-ace:nav", onNav);
     return () => {
@@ -482,13 +501,14 @@ export default function Home() {
     <div className="hidden">
       <AudioControls />
     </div>
+    <QuickMenu />
     <InboxBell />
     <button
       type="button"
       onClick={() => setSettings({ tab: "shop" })}
       aria-label="Shop"
       title="Shop"
-      className="ui-pill"
+      className="ui-pill max-lg:!hidden"
     >
       <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
         <path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8z" />
