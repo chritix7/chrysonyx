@@ -1,9 +1,21 @@
 /** The app's version and what changed: shown once after each update. */
-export const APP_VERSION = "1.15.0";
+export const APP_VERSION = "1.16.0";
 
 export type Release = { v: string; date: string; en: string[]; fr: string[] };
 
 export const CHANGELOG: Release[] = [
+  {
+    v: "1.16.0",
+    date: "2026-12-03",
+    en: [
+      "Quick games breathe: the table now sizes itself to your screen, bigger cards, and on computers the chips and buttons sit in their own rack on the side",
+      "Focus mode for the quick games too: the table alone, full screen (F on a computer)",
+    ],
+    fr: [
+      "Les jeux rapides respirent : la table s'adapte à ton écran, des cartes plus grandes, et sur ordinateur les jetons et les boutons ont leur propre panneau sur le côté",
+      "Mode focus aussi pour les jeux rapides : la table seule, en plein écran (touche F sur ordinateur)",
+    ],
+  },
   {
     v: "1.15.0",
     date: "2026-12-03",

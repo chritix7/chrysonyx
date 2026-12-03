@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { today } from "../lib/clock";
+import { isNarrowScreen, requestFullscreenSettled } from "../lib/fullscreen";
 import { useLang } from "../lib/i18n";
 import { useProgression } from "../lib/progression";
 import {
@@ -44,9 +45,9 @@ const SAVE = "royalace:quick";
 const FREE_KEY = "royalace:scratch-free";
 const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 
-const GAMES: { id: QuickId; icon: string; en: string; fr: string }[] = [
+const GAMES: { id: QuickId; icon: string; en: string; fr: string; s?: [string, string] }[] = [
   { id: "baccarat", icon: "9", en: "Baccarat", fr: "Baccarat" },
-  { id: "videopoker", icon: "▦", en: "Video poker", fr: "Vidéo poker" },
+  { id: "videopoker", icon: "▦", en: "Video poker", fr: "Vidéo poker", s: ["V. poker", "V. poker"] },
   { id: "hilo", icon: "⇅", en: "Hi-Lo", fr: "Hi-Lo" },
   { id: "scratch", icon: "✦", en: "Scratch", fr: "Grattage" },
 ];
@@ -54,6 +55,11 @@ const GAMES: { id: QuickId; icon: string; en: string; fr: string }[] = [
 /* ───────── shared bits ───────── */
 function BetPicker({ bets, value, onChange, disabled, fr }: { bets: number[]; value: number; onChange: (n: number) => void; disabled: boolean; fr: boolean }) {
   return (
+    <>
+    <p className="qg-betlabel">
+      <span>{fr ? "Jeton" : "Chip"}</span>
+      <b>◈ {fmt(value)}</b>
+    </p>
     <div className="qg-bets" role="radiogroup" aria-label={fr ? "Mise" : "Bet"}>
       {bets.map((b) => (
         <button key={b} type="button" role="radio" aria-checked={value === b} aria-label={fmt(b)} disabled={disabled} onClick={() => (sfx.chip(), onChange(b))} className={`qg-chip ${value === b ? "is-on" : ""}`}>
@@ -61,6 +67,7 @@ function BetPicker({ bets, value, onChange, disabled, fr }: { bets: number[]; va
         </button>
       ))}
     </div>
+    </>
   );
 }
 function Cardish({ c, down = false }: { c: Card | null; down?: boolean }) {
@@ -543,7 +550,7 @@ function Scratch({ vip, fr, bets }: { vip: boolean; fr: boolean; bets: number[] 
 }
 
 /** The quick-games hall: four games, in the main room or the VIP salon. */
-export default function QuickGames({ active }: { active: boolean }) {
+export default function QuickGames({ active, focus = false, onFocusChange }: { active: boolean; focus?: boolean; onFocusChange?: (v: boolean) => void }) {
   const fr = useLang() === "fr";
   const prog = useProgression();
   const locked = useLocked();
@@ -596,9 +603,50 @@ export default function QuickGames({ active }: { active: boolean }) {
     });
   };
   const bets = useMemo(() => (vip ? VIP_BETS : MAIN_BETS), [vip]);
+
+  // ---- Focus: the table alone, full screen (F to toggle, Esc to leave)
+  const closeRef = useRef(onFocusChange);
+  closeRef.current = onFocusChange;
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.metaKey || e.ctrlKey || e.altKey || (t && t.closest("input, textarea, select, [contenteditable]"))) return;
+      if (e.key.toLowerCase() === "f" && !document.querySelector("[role=dialog][aria-modal=true]")) window.dispatchEvent(new CustomEvent("royal-ace:toggle-focus"));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active]);
+  useEffect(() => {
+    if (!focus) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    const wasFs = Boolean(document.fullscreenElement);
+    // Computers go full screen too; phones keep the browser as it is.
+    const cancel = isNarrowScreen() ? () => {} : requestFullscreenSettled(() => {});
+    let entered = false;
+    const onFs = () => {
+      if (document.fullscreenElement) entered = true;
+      else if (entered && !wasFs) closeRef.current?.(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.fullscreenElement && !document.querySelector("[role=dialog][aria-modal=true]")) closeRef.current?.(false);
+    };
+    document.addEventListener("fullscreenchange", onFs);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      cancel();
+      document.removeEventListener("fullscreenchange", onFs);
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+      if (!wasFs && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    };
+  }, [focus]);
+
   if (!active) return null;
   return (
-    <div className={`qg-root ${vip ? "is-vip" : ""} h-[calc(100dvh_-_10.15rem_-_env(safe-area-inset-top))] min-h-[500px] lg:h-[calc(100dvh-10rem)] lg:min-h-[540px]`} translate="no">
+    <div className={`qg-root ${vip ? "is-vip" : ""} ${focus ? "is-focus" : "h-[calc(100dvh_-_10.15rem_-_env(safe-area-inset-top))] min-h-[500px] lg:h-[calc(100dvh-10rem)] lg:min-h-[540px]"}`} translate="no">
       <div className="qg-top">
         <div className="qg-tabs" role="tablist">
           {GAMES.map((g) => (
@@ -606,13 +654,25 @@ export default function QuickGames({ active }: { active: boolean }) {
               <span className="qg-tab__i" aria-hidden="true">
                 {g.icon}
               </span>
-              <span className="qg-tab__n">{fr ? g.fr : g.en}</span>
+              <span className="qg-tab__n">
+                {g.s ? (
+                  <>
+                    <span className="max-sm:hidden">{fr ? g.fr : g.en}</span>
+                    <span className="sm:hidden">{g.s[fr ? 1 : 0]}</span>
+                  </>
+                ) : fr ? g.fr : g.en}
+              </span>
             </button>
           ))}
         </div>
         <button type="button" onClick={toggleVip} disabled={locked} className={`qg-vip ${vip ? "is-on" : ""} ${vipOpen ? "" : "is-locked"}`} title={vipOpen ? "" : fr ? `Ouvre au niveau ${VIP_LEVEL} (VIP Or)` : `Opens at level ${VIP_LEVEL} (VIP Gold)`}>
           {vipOpen ? (vip ? (fr ? "♛ Salon VIP" : "♛ VIP salon") : fr ? "Salle" : "Main room") : `🔒 VIP · ${fr ? "niv." : "lv"} ${VIP_LEVEL}`}
         </button>
+        {focus && (
+          <button type="button" onClick={() => onFocusChange?.(false)} className="qg-exit" aria-label={fr ? "Quitter le mode focus" : "Exit focus mode"} title={fr ? "Quitter (Échap)" : "Exit (Esc)"}>
+            ✕<span className="max-sm:hidden">{fr ? "Quitter" : "Exit"}</span>
+          </button>
+        )}
       </div>
       {vip && <p className="qg-viptag">{fr ? "Salon VIP · mises jusqu'à ◈ 5M · XP ×1,5" : "VIP salon · bets up to ◈ 5M · XP ×1.5"}</p>}
       {game === "baccarat" && <Baccarat key={`b${vip}`} vip={vip} fr={fr} bets={bets} />}

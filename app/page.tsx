@@ -528,7 +528,7 @@ export default function Home() {
     {/* Focus (immersive) toggle — only meaningful on the blackjack tab.
         Lives in the top toolbar so it shares a row with the game tabs
         and the audio controls. */}
-    {!inLobby && tab !== "quick" && (
+    {!inLobby && (
       <button
         type="button"
         onClick={() => setFocusMode((v) => !v)}
@@ -619,7 +619,7 @@ export default function Home() {
         <div className={tab === "quick" && !inLobby ? "app-view-in" : "hidden"}>
           {visited.has("quick") && (
           <ErrorBoundary label="Quick games">
-            <QuickGames active={tab === "quick" && !inLobby} />
+            <QuickGames active={tab === "quick" && !inLobby} focus={tab === "quick" && !inLobby && focusMode} onFocusChange={setFocusMode} />
           </ErrorBoundary>
           )}
         </div>
